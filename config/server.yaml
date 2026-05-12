@@ -1,0 +1,6 @@
+host: "0.0.0.0"
+port: 8000
+grpc_port: 50051
+db_path: "data/inferna.db"
+cors_origin: "http://localhost:5173"
+log_level: "info"

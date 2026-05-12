@@ -1,0 +1,29 @@
+# Stage 1: Builder
+FROM python:3.11-slim AS builder
+
+WORKDIR /build
+COPY server/ .
+
+RUN pip install --no-cache-dir build && \
+    python -m build --wheel
+
+# Stage 2: Runtime
+FROM python:3.11-slim
+
+WORKDIR /app
+
+# Ensure data and config directories exist (for bind mount compatibility)
+RUN mkdir -p /app/data /app/config
+
+# Install curl for healthcheck
+RUN apt-get update && apt-get install -y --no-install-recommends curl && \
+    rm -rf /var/lib/apt/lists/*
+
+COPY --from=builder /build/dist/*.whl /tmp/
+RUN pip install --no-cache-dir /tmp/*.whl
+
+COPY config/ /app/config/
+
+EXPOSE 8000 50051
+
+CMD ["uvicorn", "inferna_server.main:app", "--host", "0.0.0.0", "--port", "8000"]

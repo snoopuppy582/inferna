@@ -1,0 +1,23 @@
+# Stage 1: Builder
+FROM python:3.11-slim AS builder
+
+WORKDIR /build
+COPY worker/ .
+
+RUN pip install --no-cache-dir build && \
+    python -m build --wheel
+
+# Stage 2: Runtime
+FROM python:3.11-slim
+
+WORKDIR /app
+
+# Ensure config directory exists (for bind mount compatibility)
+RUN mkdir -p /app/config
+
+COPY --from=builder /build/dist/*.whl /tmp/
+RUN pip install --no-cache-dir /tmp/*.whl
+
+COPY config/ /app/config/
+
+CMD ["python", "-m", "inferna_worker"]

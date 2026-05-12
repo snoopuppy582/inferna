@@ -1,0 +1,68 @@
+version: "3.8"
+
+services:
+  server:
+    build:
+      context: .
+      dockerfile: Dockerfile.server
+    ports:
+      - "8000:8000"
+      - "50051:50051"
+    volumes:
+      - ./data:/app/data
+      - ./config:/app/config:ro
+    environment:
+      - INFERNA_HOST=0.0.0.0
+      - INFERNA_PORT=8000
+      - INFERNA_GRPC_PORT=50051
+      - INFERNA_DATABASE_URL=sqlite+aiosqlite:///./data/inferna.db
+      - INFERNA_REGISTRATION_TOKEN=inferna-dev-token
+      - INFERNA_CORS_ORIGIN=http://localhost:8080
+      - INFERNA_LOG_LEVEL=INFO
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    networks:
+      - inferna-net
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.worker
+    depends_on:
+      server:
+        condition: service_healthy
+    environment:
+      - INFERNA_SERVER_HOST=server
+      - INFERNA_SERVER_GRPC_PORT=50051
+      - INFERNA_REGISTRATION_TOKEN=inferna-dev-token
+      - INFERNA_NODE_NAME=worker-1
+      - INFERNA_LOG_LEVEL=INFO
+    # Uncomment for GPU passthrough:
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: all
+    #           capabilities: [gpu]
+    networks:
+      - inferna-net
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      server:
+        condition: service_healthy
+    networks:
+      - inferna-net
+
+networks:
+  inferna-net:
+    driver: bridge

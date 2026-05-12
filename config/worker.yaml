@@ -1,0 +1,5 @@
+server_host: "localhost"
+server_grpc_port: 50051
+heartbeat_interval: 5
+node_name: ""  # empty = auto-detect from hostname
+log_level: "info"
