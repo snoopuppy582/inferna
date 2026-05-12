@@ -1,0 +1,15 @@
+node_modules
+__pycache__
+.git
+.env
+*.md
+*.pyc
+.pytest_cache
+.venv
+venv
+*.egg-info
+dist
+build
+.sisyphus
+.idea
+.vscode
