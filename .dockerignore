@@ -1,6 +1,7 @@
 node_modules
 __pycache__
 .git
+.ruff_cache
 .env
 *.md
 *.pyc
