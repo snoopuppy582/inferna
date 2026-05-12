@@ -1,6 +1,15 @@
 # Inferna
 
-Distributed GPU cluster orchestration platform. Unite GPU servers across geographic locations into a single compute cluster for LLM inference.
+<p align="center">
+  <img src="https://img.shields.io/badge/status-mvp/alpha-yellow" alt="Status: MVP/Alpha">
+  <img src="https://img.shields.io/badge/python-3.10%2B-blue" alt="Python 3.10+">
+  <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT License">
+  <img src="https://img.shields.io/badge/PRs-welcome-brightgreen" alt="PRs Welcome">
+</p>
+
+**Inferna** is a distributed GPU cluster orchestration platform. It unites GPU servers across geographic locations into a single compute cluster for LLM inference with an OpenAI-compatible API.
+
+> ⚠️ **Status: MVP / Alpha** — This project is in active early development. APIs may change, features are limited, and security is not fully hardened. Not recommended for production use.
 
 ## Features
 
