@@ -42,8 +42,13 @@ jobs:
         run: pip install -e ".[dev]"
         working-directory: server
       - name: Run server tests
-        run: pytest tests/ inferna_server/ -v --timeout=30
+        run: pytest tests/ inferna_server/ -v --timeout=30 --cov=inferna_server --cov-report=xml
         working-directory: server
+      - name: Upload server coverage report
+        uses: actions/upload-artifact@v4
+        with:
+          name: server-coverage-xml
+          path: server/coverage.xml
 
   python-test-worker:
     name: Worker Tests
