@@ -7,10 +7,7 @@ from typing import Any
 
 import pytest
 from fastapi import FastAPI
-from httpx import ASGITransport, AsyncClient
-
 from inferna_server.services.event_bus import Event, EventBus
-
 
 # =========================================================================
 # EventBus unit tests
@@ -249,3 +246,62 @@ class TestSseEndpoint:
         # start message means the handler ran)
         start_msgs = [m for m in received_1 if m["type"] == "http.response.start"]
         assert len(start_msgs) >= 1
+
+
+class TestEventBusEdgeCases:
+    """Edge case tests for the ``EventBus``."""
+
+    async def test_multiple_events_buffered(self) -> None:
+        """Multiple events published before reading are all delivered."""
+        bus = EventBus()
+        sub_id = bus.subscribe()
+
+        for i in range(5):
+            await bus.publish(Event(type="ev", payload={"i": i}))
+
+        for i in range(5):
+            event = await bus.get_event(sub_id)
+            assert event.payload["i"] == i
+
+    async def test_event_with_empty_payload(self) -> None:
+        """An event with an empty dict payload works."""
+        bus = EventBus()
+        sub_id = bus.subscribe()
+
+        await bus.publish(Event(type="empty.payload", payload={}))
+        event = await bus.get_event(sub_id)
+
+        assert event.type == "empty.payload"
+        assert event.payload == {}
+
+    async def test_subscribe_returns_unique_ids(self) -> None:
+        """Each call to subscribe() returns a unique ID."""
+        bus = EventBus()
+        id_a = bus.subscribe()
+        id_b = bus.subscribe()
+        assert id_a != id_b
+        assert bus.subscriber_count == 2
+
+    async def test_publish_to_no_subscribers(self) -> None:
+        """Publishing with no subscribers does not error."""
+        bus = EventBus()
+        # Should not raise
+        await bus.publish(Event(type="lonely", payload={}))
+
+    async def test_unsubscribe_unknown_id(self) -> None:
+        """Unsubscribing a non-existent ID does not error."""
+        bus = EventBus()
+        # Should not raise
+        bus.unsubscribe("nonexistent-id")
+        assert bus.subscriber_count == 0
+
+    async def test_subscriber_count_increases_on_subscribe(self) -> None:
+        """Subscriber count reflects active subscribers."""
+        bus = EventBus()
+        assert bus.subscriber_count == 0
+        bus.subscribe()
+        assert bus.subscriber_count == 1
+        bus.subscribe()
+        assert bus.subscriber_count == 2
+        bus.subscribe()
+        assert bus.subscriber_count == 3

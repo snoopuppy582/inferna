@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+from collections.abc import AsyncGenerator
 from datetime import datetime, timedelta, timezone
-from typing import AsyncGenerator
 
 import pytest
 import pytest_asyncio
+from inferna_server.models.base import AsyncBase
+from inferna_server.models.node import Node
+from inferna_server.services.health_service import HealthCheckService
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
@@ -14,11 +17,6 @@ from sqlalchemy.ext.asyncio import (
     async_sessionmaker,
     create_async_engine,
 )
-
-from inferna_server.models.base import AsyncBase
-from inferna_server.models.node import Node
-from inferna_server.services.health_service import HealthCheckService
-
 
 # ---------------------------------------------------------------------------
 # Fixtures
@@ -207,3 +205,116 @@ class TestHealthCheckService:
         health_service._running = True
         await health_service.stop()
         assert health_service._running is False
+
+
+class TestNodeTimeoutConfiguration:
+    """Verify node timeout configuration."""
+
+    @pytest.mark.asyncio
+    async def test_custom_timeout_used(
+        self,
+        db_factory: async_sessionmaker[AsyncSession],
+    ) -> None:
+        """Custom timeout is used instead of the default."""
+        svc = HealthCheckService(
+            db_factory=db_factory,
+            node_timeout_seconds=5,
+            check_interval_seconds=999,
+        )
+        assert svc._timeout == 5
+
+    @pytest.mark.asyncio
+    async def test_default_timeout(
+        self,
+        db_factory: async_sessionmaker[AsyncSession],
+    ) -> None:
+        """Default timeout is used when not specified."""
+        svc = HealthCheckService(
+            db_factory=db_factory,
+            check_interval_seconds=999,
+        )
+        assert svc._timeout > 0
+
+
+class TestHealthServiceEdgeCases:
+    """Edge case tests for health check service."""
+
+    @pytest.mark.asyncio
+    async def test_no_nodes_does_not_error(
+        self,
+        health_service: HealthCheckService,
+    ) -> None:
+        """_check_nodes does not error when no nodes exist."""
+        # Should not raise
+        await health_service._check_nodes()
+
+    @pytest.mark.asyncio
+    async def test_node_with_null_last_seen(
+        self,
+        db_session: AsyncSession,
+        health_service: HealthCheckService,
+    ) -> None:
+        """A node with null last_seen_at is not marked offline."""
+        await _insert_node(
+            db_session,
+            last_seen_at=None,  # type: ignore[arg-type]
+        )
+        await health_service._check_nodes()
+
+        result = await db_session.execute(
+            select(Node).where(Node.id == "test-node-id")
+        )
+        node = result.scalar_one()
+        assert node.status == "online"
+
+    @pytest.mark.asyncio
+    async def test_check_nodes_ignores_multiple_online_nodes(
+        self,
+        db_session: AsyncSession,
+        health_service: HealthCheckService,
+    ) -> None:
+        """Multiple recent online nodes all stay online."""
+        now = datetime.now(timezone.utc)
+        for i in range(3):
+            await _insert_node(
+                db_session,
+                node_id=f"online-node-{i}",
+                hostname=f"online-node-{i}",
+                status="online",
+                last_seen_at=now,
+            )
+
+        await health_service._check_nodes()
+
+        for i in range(3):
+            result = await db_session.execute(
+                select(Node).where(Node.id == f"online-node-{i}")
+            )
+            node = result.scalar_one()
+            assert node.status == "online"
+
+    @pytest.mark.asyncio
+    async def test_check_nodes_marks_multiple_stale(
+        self,
+        db_session: AsyncSession,
+        health_service: HealthCheckService,
+    ) -> None:
+        """Multiple stale online nodes are all marked offline."""
+        stale = datetime.now(timezone.utc) - timedelta(seconds=10)
+        for i in range(3):
+            await _insert_node(
+                db_session,
+                node_id=f"stale-node-{i}",
+                hostname=f"stale-node-{i}",
+                status="online",
+                last_seen_at=stale,
+            )
+
+        await health_service._check_nodes()
+
+        for i in range(3):
+            result = await db_session.execute(
+                select(Node).where(Node.id == f"stale-node-{i}")
+            )
+            node = result.scalar_one()
+            assert node.status == "offline"

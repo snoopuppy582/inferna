@@ -3,10 +3,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from inferna_server.database import get_db
-from inferna_server.scheduler.stub import (
-    InsufficientResourcesError,
-    SimpleScheduler,
-)
+from inferna_server.scheduler import AutoScheduler, InsufficientResourcesError
 from inferna_server.services.deployment_service import DeploymentService
 
 router = APIRouter()
@@ -30,7 +27,7 @@ class EngineConfig(BaseModel):
 
 class CreateDeploymentRequest(BaseModel):
     model_id: str
-    node_id: str
+    node_id: str | None = None
     engine_config: EngineConfig | None = None
 
 
@@ -49,7 +46,7 @@ async def create_deployment(
     and queues a ``DEPLOY_MODEL`` gRPC command for the target worker.
     Returns ``202 Accepted`` immediately.
     """
-    scheduler = SimpleScheduler()
+    scheduler = AutoScheduler()
     service = DeploymentService(scheduler, grpc_server)
 
     engine_config = body.engine_config.model_dump() if body.engine_config else None
@@ -73,7 +70,7 @@ async def create_deployment(
 @router.get("/deployments")
 async def list_deployments(db: AsyncSession = Depends(get_db)):
     """List all deployments (newest first)."""
-    service = DeploymentService(SimpleScheduler())
+    service = DeploymentService(AutoScheduler())
     deployments = await service.get_deployments(db)
     return [
         {
@@ -93,7 +90,7 @@ async def get_deployment(
     db: AsyncSession = Depends(get_db),
 ):
     """Get a single deployment by ID."""
-    service = DeploymentService(SimpleScheduler())
+    service = DeploymentService(AutoScheduler())
     deployment = await service.get_deployment(db, deployment_id)
     if not deployment:
         raise HTTPException(status_code=404, detail="Deployment not found")
@@ -120,7 +117,7 @@ async def delete_deployment(
     Sets status to ``"unloading"`` and queues an ``UNLOAD_MODEL`` gRPC
     command for the target worker.
     """
-    service = DeploymentService(SimpleScheduler(), grpc_server)
+    service = DeploymentService(AutoScheduler(), grpc_server)
     deployment = await service.delete_deployment(db, deployment_id)
     if deployment is None:
         raise HTTPException(status_code=404, detail="Deployment not found")

@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: GitHub Community Support
+    url: https://github.com/inferna/inferna/discussions
+    about: Please ask and answer questions here
+  - name: Discord Chat
+    url: https://discord.gg/inferna
+    about: Real-time community chat

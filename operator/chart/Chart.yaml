@@ -1,0 +1,18 @@
+apiVersion: v2
+name: inferna-operator
+description: A Helm chart for deploying the Inferna Kubernetes Operator
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+keywords:
+  - inferna
+  - kubernetes
+  - operator
+  - kopf
+  - llm
+home: https://github.com/inferna/inferna
+sources:
+  - https://github.com/inferna/inferna
+maintainers:
+  - name: Inferna Team
+    email: team@inferna.io

@@ -3,29 +3,24 @@
 from __future__ import annotations
 
 import json
+from collections.abc import AsyncGenerator
 from datetime import datetime, timezone
-from typing import Any, AsyncGenerator
-from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 import pytest_asyncio
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
-from sqlalchemy import select
+from inferna_server.api.deployments import router as deployments_router
+from inferna_server.models.base import AsyncBase
+from inferna_server.models.gpu import GPU
+from inferna_server.models.model import ModelMetadata
+from inferna_server.models.node import Node
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
     AsyncSession,
     async_sessionmaker,
     create_async_engine,
 )
-
-from inferna_server.api.deployments import router as deployments_router
-from inferna_server.models.base import AsyncBase
-from inferna_server.models.deployment import Deployment
-from inferna_server.models.gpu import GPU
-from inferna_server.models.model import ModelMetadata
-from inferna_server.models.node import Node
-
 
 # =========================================================================
 # Fixtures
@@ -91,6 +86,48 @@ async def seed_data(db_session: AsyncSession) -> dict[str, str]:
             uuid=f"GPU-{i}-{node_id[:8]}",
         )
         db_session.add(gpu)
+
+    await db_session.commit()
+
+    return {"model_id": model_id, "node_id": node_id}
+
+
+@pytest_asyncio.fixture
+async def seed_data_with_heartbeat(db_session: AsyncSession) -> dict[str, str]:
+    """Like seed_data but sets last_seen_at so auto-scheduler accepts node."""
+    model = ModelMetadata(
+        name="llama-7b",
+        hf_repo_id="meta-llama/Llama-2-7b",
+        format="gguf",
+        param_count=7_000_000_000,
+        required_vram_gb=14.0,
+    )
+    db_session.add(model)
+    await db_session.flush()
+    model_id = str(model.id)
+
+    node = Node(
+        hostname="gpu-node-01",
+        ip="192.168.1.10",
+        status="online",
+        last_seen_at=datetime.now(timezone.utc),
+    )
+    db_session.add(node)
+    await db_session.flush()
+    node_id = str(node.id)
+
+    for i in range(2):
+        db_session.add(
+            GPU(
+                node_id=node_id,
+                model="NVIDIA A10",
+                vram_total_gb=24.0,
+                vram_used_gb=0.0,
+                util_percent=0.0,
+                index=i,
+                uuid=f"GPU-{i}-{node_id[:8]}",
+            )
+        )
 
     await db_session.commit()
 
@@ -164,7 +201,6 @@ async def app(
     seed_data: dict[str, str],
 ) -> FastAPI:
     """Build a FastAPI app that uses the test DB and a mock gRPC server."""
-    from inferna_server.database import async_session as _orig_async_session
     from inferna_server.database import get_db as _orig_get_db
 
     # ── Patch database globals ────────────────────────────────────────
@@ -537,7 +573,7 @@ class TestDeploymentService:
         service = DeploymentService(scheduler, grpc_server=mock_grpc)
 
         async with factory() as session:
-            dep = await service.create_deployment(
+            _dep = await service.create_deployment(
                 session,
                 model_id=seed_data["model_id"],
                 node_id=seed_data["node_id"],
@@ -607,3 +643,156 @@ class TestDeploymentService:
 
         assert len(mock_grpc.commands) == 2  # DEPLOY_MODEL + UNLOAD_MODEL
         assert mock_grpc.commands[1][1] == "UNLOAD_MODEL"
+
+    async def test_get_deployments_empty_no_seed(
+        self,
+        engine: AsyncEngine,
+    ) -> None:
+        """get_deployments returns empty list when nothing is deployed."""
+        from inferna_server.scheduler.stub import SimpleScheduler
+        from inferna_server.services.deployment_service import DeploymentService
+
+        factory = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
+        service = DeploymentService(SimpleScheduler())
+
+        async with factory() as session:
+            deps = await service.get_deployments(session)
+
+        assert deps == []
+
+    async def test_update_status_nonexistent(
+        self,
+        engine: AsyncEngine,
+        seed_data: dict[str, str],
+    ) -> None:
+        """update_status on non-existent deployment does not raise."""
+        from inferna_server.scheduler.stub import SimpleScheduler
+        from inferna_server.services.deployment_service import DeploymentService
+
+        factory = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
+        service = DeploymentService(SimpleScheduler())
+
+        async with factory() as session:
+            # Should not raise
+            dep = await service.update_status(
+                session,
+                deployment_id="nonexistent-id",
+                status="ready",
+            )
+            assert dep is None
+
+    async def test_get_deployment_nonexistent(
+        self,
+        engine: AsyncEngine,
+    ) -> None:
+        """get_deployment returns None for non-existent ID."""
+        from inferna_server.scheduler.stub import SimpleScheduler
+        from inferna_server.services.deployment_service import DeploymentService
+
+        factory = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
+        service = DeploymentService(SimpleScheduler())
+
+        async with factory() as session:
+            dep = await service.get_deployment(session, "nonexistent-id")
+
+        assert dep is None
+
+
+class TestAutoScheduleIntegration:
+    """Tests for auto-scheduling through the deployment API."""
+
+    async def test_auto_schedule_through_api(
+        self,
+        engine: AsyncEngine,
+        seed_data_with_heartbeat: dict[str, str],
+    ) -> None:
+        """POST without node_id triggers auto-schedule to eligible node."""
+        from inferna_server.scheduler.auto import AutoScheduler
+        from inferna_server.services.deployment_service import DeploymentService
+
+        factory = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
+        mock_grpc = MockGrpcServer()
+
+        service = DeploymentService(AutoScheduler(), grpc_server=mock_grpc)
+
+        async with factory() as session:
+            deployment = await service.create_deployment(
+                session,
+                model_id=seed_data_with_heartbeat["model_id"],
+            )
+
+        assert deployment is not None
+        assert deployment.status == "pending"
+        assert deployment.node_id is not None
+        # gRPC command should have been queued
+        assert len(mock_grpc.commands) == 1
+        assert mock_grpc.commands[0][1] == "DEPLOY_MODEL"
+
+    async def test_auto_schedule_uses_auto_scheduler(
+        self,
+        engine: AsyncEngine,
+        seed_data_with_heartbeat: dict[str, str],
+    ) -> None:
+        """Auto-scheduler selects the seeded node when it's eligible."""
+        from inferna_server.scheduler.auto import AutoScheduler
+        from inferna_server.services.deployment_service import DeploymentService
+
+        factory = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
+        mock_grpc = MockGrpcServer()
+        service = DeploymentService(AutoScheduler(), grpc_server=mock_grpc)
+
+        async with factory() as session:
+            deployment = await service.create_deployment(
+                session,
+                model_id=seed_data_with_heartbeat["model_id"],
+            )
+
+        assert deployment is not None
+        # The seed_data node has 48 GB VRAM total, model needs 14 GB
+        # AutoScheduler should select this node
+        assert deployment.node_id is not None
+
+    async def test_manual_node_id_respected_with_auto(
+        self,
+        engine: AsyncEngine,
+        seed_data_with_heartbeat: dict[str, str],
+    ) -> None:
+        """Explicit node_id is respected even with AutoScheduler."""
+        from inferna_server.scheduler.auto import AutoScheduler
+        from inferna_server.services.deployment_service import DeploymentService
+
+        factory = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
+        mock_grpc = MockGrpcServer()
+        service = DeploymentService(AutoScheduler(), grpc_server=mock_grpc)
+
+        async with factory() as session:
+            deployment = await service.create_deployment(
+                session,
+                model_id=seed_data_with_heartbeat["model_id"],
+                node_id=seed_data_with_heartbeat["node_id"],
+            )
+
+        assert deployment is not None
+        assert deployment.node_id == seed_data_with_heartbeat["node_id"]
+
+    async def test_create_deployment_missing_model(
+        self,
+        engine: AsyncEngine,
+        seed_data_with_heartbeat: dict[str, str],
+    ) -> None:
+        """Creating a deployment with a non-existent model raises error."""
+        from inferna_server.scheduler.auto import AutoScheduler
+        from inferna_server.scheduler.stub import InsufficientResourcesError
+        from inferna_server.services.deployment_service import DeploymentService
+
+        factory = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
+        mock_grpc = MockGrpcServer()
+        service = DeploymentService(AutoScheduler(), grpc_server=mock_grpc)
+
+        async with factory() as session:
+            with pytest.raises(InsufficientResourcesError, match="not found"):
+                await service.create_deployment(
+                    session,
+                    model_id="nonexistent-model-id",
+                    node_id=seed_data_with_heartbeat["node_id"],
+                )

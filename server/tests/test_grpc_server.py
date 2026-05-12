@@ -10,21 +10,13 @@ but a throw-away database so no external infrastructure is required.
 from __future__ import annotations
 
 from collections import defaultdict, deque
-from typing import Any, AsyncGenerator
-from unittest.mock import AsyncMock, MagicMock
+from collections.abc import AsyncGenerator
+from unittest.mock import MagicMock
 
 import grpc
 import pytest
 import pytest_asyncio
 from grpc import aio as grpc_aio
-from sqlalchemy import select
-from sqlalchemy.ext.asyncio import (
-    AsyncEngine,
-    AsyncSession,
-    async_sessionmaker,
-    create_async_engine,
-)
-
 from inferna_server.config import Settings
 from inferna_server.grpc_server.server import (
     ControlPlaneServiceImpl,
@@ -32,9 +24,7 @@ from inferna_server.grpc_server.server import (
 from inferna_server.models.base import AsyncBase
 from inferna_server.models.node import Node
 from inferna_server.proto.cluster_pb2 import (
-    GPUInfo,
     HeartbeatRequest,
-    MetricSnapshot,
     NodeInfo,
     RegisterRequest,
     RegisterResponse,
@@ -44,7 +34,13 @@ from inferna_server.proto.cluster_pb2_grpc import (
     add_ControlPlaneServicer_to_server,
 )
 from inferna_server.services.event_bus import EventBus
-
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import (
+    AsyncEngine,
+    AsyncSession,
+    async_sessionmaker,
+    create_async_engine,
+)
 
 # =========================================================================
 # Helper: build a mock gRPC context

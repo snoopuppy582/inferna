@@ -30,8 +30,9 @@ class SimpleScheduler:
         self,
         db: AsyncSession,
         model_id: str,
-        node_id: str,
+        node_id: str | None = None,
         engine_config: dict | None = None,
+        preferred_geolocation: str | None = None,
     ) -> tuple[str, dict]:
         """Validate and schedule a model on a specific node.
 
@@ -42,9 +43,13 @@ class SimpleScheduler:
         model_id:
             Primary key of the ``ModelMetadata`` row (string UUID).
         node_id:
-            Primary key of the ``Node`` row (string UUID).
+            Primary key of the ``Node`` row (string UUID). Must be provided
+            for ``SimpleScheduler`` (does not support auto-selection).
         engine_config:
             Optional engine configuration overrides.
+        preferred_geolocation:
+            Ignored by ``SimpleScheduler``; accepted for signature
+            compatibility with ``AutoScheduler``.
 
         Returns
         -------
@@ -54,8 +59,14 @@ class SimpleScheduler:
         Raises
         ------
         InsufficientResourcesError
-            If the node is offline, missing, or lacks sufficient VRAM.
+            If the node is offline, missing, lacks sufficient VRAM, or
+            ``node_id`` is ``None``.
         """
+        if node_id is None:
+            raise InsufficientResourcesError(
+                "SimpleScheduler requires an explicit node_id"
+            )
+
         # Fetch model metadata
         model = await db.get(ModelMetadata, model_id)
         if not model:

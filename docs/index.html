@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inferna - Distributed GPU Cluster for LLM Inference</title>
+  <meta name="description" content="One command to unite your GPU servers into a single LLM inference cluster">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --slate-50: #f8fafc;
+      --slate-100: #f1f5f9;
+      --slate-200: #e2e8f0;
+      --slate-300: #cbd5e1;
+      --slate-400: #94a3b8;
+      --slate-500: #64748b;
+      --slate-600: #475569;
+      --slate-700: #334155;
+      --slate-800: #1e293b;
+      --slate-900: #0f172a;
+      --slate-950: #020617;
+      --emerald-400: #34d399;
+      --emerald-500: #10b981;
+      --emerald-600: #059669;
+      --emerald-700: #047857;
+      --rose-400: #fb7185;
+      --rose-500: #f43f5e;
+      --rose-600: #e11d48;
+      --amber-400: #fbbf24;
+      --amber-500: #f59e0b;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, var(--slate-950) 0%, var(--slate-900) 50%, var(--slate-950) 100%);
+      color: var(--slate-200);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Hero Section */
+    .hero {
+      padding: 120px 0 80px;
+      text-align: center;
+      background: 
+        radial-gradient(ellipse at top, rgba(16, 185, 129, 0.1) 0%, transparent 50%),
+        radial-gradient(ellipse at bottom, rgba(244, 63, 94, 0.05) 0%, transparent 50%);
+    }
+
+    .hero h1 {
+      font-size: clamp(3rem, 8vw, 6rem);
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--emerald-400) 0%, var(--emerald-500) 50%, var(--rose-400) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 16px;
+      letter-spacing: -0.02em;
+    }
+
+    .hero .tagline {
+      font-size: clamp(1.25rem, 3vw, 1.75rem);
+      color: var(--slate-300);
+      font-weight: 500;
+      margin-bottom: 12px;
+      max-width: 900px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .hero .subtitle {
+      font-size: clamp(0.9rem, 2vw, 1.1rem);
+      color: var(--slate-400);
+      margin-bottom: 40px;
+    }
+
+    .hero .subtitle span {
+      display: inline-block;
+      padding: 4px 12px;
+      background: var(--slate-800);
+      border-radius: 20px;
+      margin: 4px 6px;
+      border: 1px solid var(--slate-700);
+    }
+
+    /* Badges */
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 40px;
+    }
+
+    .badges img {
+      height: 24px;
+      border-radius: 4px;
+      transition: transform 0.2s;
+    }
+
+    .badges img:hover {
+      transform: translateY(-2px);
+    }
+
+    /* Section Styles */
+    section {
+      padding: 80px 0;
+    }
+
+    section h2 {
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 48px;
+      color: var(--slate-100);
+    }
+
+    /* Features Grid */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 24px;
+    }
+
+    .feature-card {
+      background: linear-gradient(145deg, var(--slate-800) 0%, var(--slate-900) 100%);
+      border: 1px solid var(--slate-700);
+      border-radius: 16px;
+      padding: 32px;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .feature-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--emerald-500), var(--rose-500));
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--slate-600);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    .feature-card:hover::before {
+      opacity: 1;
+    }
+
+    .feature-card h3 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--slate-100);
+      margin-bottom: 12px;
+    }
+
+    .feature-card p {
+      color: var(--slate-400);
+      line-height: 1.7;
+    }
+
+    /* Quick Start */
+    .quick-start {
+      background: var(--slate-900);
+      border-radius: 24px;
+      padding: 48px;
+      border: 1px solid var(--slate-700);
+    }
+
+    .code-block {
+      background: var(--slate-950);
+      border: 1px solid var(--slate-700);
+      border-radius: 12px;
+      padding: 24px;
+      margin: 24px 0;
+      overflow-x: auto;
+    }
+
+    .code-block pre {
+      font-family: 'JetBrains Mono', 'Fira Code', monospace;
+      font-size: 0.9rem;
+      color: var(--slate-200);
+      line-height: 1.8;
+    }
+
+    .code-block .comment {
+      color: var(--slate-500);
+    }
+
+    .code-block .command {
+      color: var(--emerald-400);
+    }
+
+    .code-block .string {
+      color: var(--amber-400);
+    }
+
+    .code-block .endpoint {
+      color: var(--rose-400);
+    }
+
+    /* Architecture Diagram */
+    .architecture {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 24px;
+      padding: 60px 24px;
+      flex-wrap: wrap;
+    }
+
+    .arch-node {
+      background: linear-gradient(145deg, var(--slate-800) 0%, var(--slate-900) 100%);
+      border: 2px solid var(--emerald-500);
+      border-radius: 12px;
+      padding: 24px 40px;
+      text-align: center;
+      min-width: 180px;
+    }
+
+    .arch-node.worker {
+      border-color: var(--rose-500);
+    }
+
+    .arch-node h4 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--slate-100);
+      margin-bottom: 8px;
+    }
+
+    .arch-node p {
+      font-size: 0.85rem;
+      color: var(--slate-400);
+    }
+
+    .arch-arrow {
+      font-size: 2rem;
+      color: var(--slate-500);
+    }
+
+    /* Comparison Table */
+    .comparison-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--slate-900);
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--slate-700);
+    }
+
+    .comparison-table th,
+    .comparison-table td {
+      padding: 16px 20px;
+      text-align: left;
+      border-bottom: 1px solid var(--slate-800);
+    }
+
+    .comparison-table th {
+      background: var(--slate-800);
+      font-weight: 600;
+      color: var(--slate-200);
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .comparison-table td {
+      color: var(--slate-400);
+    }
+
+    .comparison-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .comparison-table tr:hover td {
+      background: var(--slate-800);
+    }
+
+    .check {
+      color: var(--emerald-400);
+      font-weight: 700;
+    }
+
+    .cross {
+      color: var(--rose-400);
+      font-weight: 700;
+    }
+
+    .highlight {
+      color: var(--emerald-400);
+      font-weight: 600;
+    }
+
+    /* Use Cases */
+    .use-cases-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+    }
+
+    .use-case-card {
+      background: linear-gradient(145deg, var(--slate-800) 0%, var(--slate-900) 100%);
+      border: 1px solid var(--slate-700);
+      border-radius: 16px;
+      padding: 32px;
+      text-align: center;
+      transition: all 0.3s;
+    }
+
+    .use-case-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--emerald-500);
+    }
+
+    .use-case-icon {
+      font-size: 3rem;
+      margin-bottom: 16px;
+    }
+
+    .use-case-card h3 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--slate-100);
+      margin-bottom: 12px;
+    }
+
+    .use-case-card p {
+      color: var(--slate-400);
+    }
+
+    /* Footer */
+    footer {
+      padding: 60px 0;
+      text-align: center;
+      border-top: 1px solid var(--slate-800);
+      margin-top: 80px;
+    }
+
+    footer a {
+      color: var(--emerald-400);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    footer a:hover {
+      color: var(--emerald-500);
+    }
+
+    footer p {
+      color: var(--slate-500);
+      margin-top: 16px;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .hero {
+        padding: 80px 0 60px;
+      }
+
+      section {
+        padding: 60px 0;
+      }
+
+      .quick-start {
+        padding: 32px 24px;
+      }
+
+      .architecture {
+        flex-direction: column;
+      }
+
+      .arch-arrow {
+        transform: rotate(90deg);
+      }
+
+      .comparison-table {
+        font-size: 0.85rem;
+      }
+
+      .comparison-table th,
+      .comparison-table td {
+        padding: 12px 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Hero Section -->
+  <header class="hero">
+    <div class="container">
+      <h1>Inferna</h1>
+      <p class="tagline">One command to unite your GPU servers into a single LLM inference cluster</p>
+      <p class="subtitle">
+        <span>OpenAI-compatible API</span>
+        <span>Docker Compose</span>
+        <span>Real-time Dashboard</span>
+      </p>
+      
+      <div class="badges">
+        <img src="https://img.shields.io/badge/status-MVP%2FAlpha-yellow" alt="Status: MVP/Alpha">
+        <img src="https://img.shields.io/github/actions/workflow/status/inferna/inferna/ci.yml?branch=main&label=CI&logo=github" alt="CI">
+        <img src="https://img.shields.io/badge/python-3.10%2B-blue?logo=python" alt="Python 3.10+">
+        <img src="https://img.shields.io/github/license/inferna/inferna?logo=opensourceinitiative" alt="License: MIT">
+        <img src="https://img.shields.io/badge/PRs-welcome-brightgreen" alt="PRs Welcome">
+      </div>
+    </div>
+  </header>
+
+  <!-- Features Section -->
+  <section>
+    <div class="container">
+      <h2>Features</h2>
+      <div class="features-grid">
+        <div class="feature-card">
+          <h3>Auto-Scheduler</h3>
+          <p>Intelligent node placement based on VRAM, load, and geolocation. Automatically routes requests to the best available GPU.</p>
+        </div>
+        <div class="feature-card">
+          <h3>JWT Auth</h3>
+          <p>Secure API access with token-based authentication. Generate and manage API keys for your applications.</p>
+        </div>
+        <div class="feature-card">
+          <h3>PostgreSQL</h3>
+          <p>Production-ready database with Alembic migrations. SQLite for development, PostgreSQL for production.</p>
+        </div>
+        <div class="feature-card">
+          <h3>Real-time Dashboard</h3>
+          <p>Live GPU metrics via Server-Sent Events. Monitor cluster health, model status, and request throughput.</p>
+        </div>
+        <div class="feature-card">
+          <h3>OpenAI API</h3>
+          <p>Drop-in replacement for any OpenAI-compatible client. Use existing SDKs without code changes.</p>
+        </div>
+        <div class="feature-card">
+          <h3>Docker Compose</h3>
+          <p>Single command to deploy your entire cluster. GPU passthrough, networking, and volumes configured.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quick Start Section -->
+  <section>
+    <div class="container">
+      <h2>Quick Start</h2>
+      <div class="quick-start">
+        <p style="color: var(--slate-400); margin-bottom: 24px;">Get your cluster running in under 2 minutes:</p>
+        
+        <div class="code-block">
+          <pre><span class="comment"># 1. Start all services</span>
+<span class="command">docker compose up -d</span>
+
+<span class="comment"># 2. Access dashboard at http://localhost:8080</span>
+
+<span class="comment"># 3. Register a model</span>
+<span class="command">curl</span> -X POST <span class="endpoint">http://localhost:8000/api/v1/models</span> \
+  -H <span class="string">"Content-Type: application/json"</span> \
+  -d <span class="string">'{
+    "name": "Qwen2.5-7B",
+    "hf_repo_id": "Qwen/Qwen2.5-7B-Instruct",
+    "format": "safetensors"
+  }'</span>
+
+<span class="comment"># 4. Deploy to a worker node</span>
+<span class="command">curl</span> -X POST <span class="endpoint">http://localhost:8000/api/v1/models/1/deploy</span> \
+  -H <span class="string">"Content-Type: application/json"</span> \
+  -d <span class="string">'{"node_id": 1}'</span></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Architecture Section -->
+  <section>
+    <div class="container">
+      <h2>Architecture</h2>
+      <div class="architecture">
+        <div class="arch-node">
+          <h4>Browser / Client</h4>
+          <p>Dashboard & API requests</p>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-node">
+          <h4>Inferna Server</h4>
+          <p>API, Scheduler, Auth</p>
+        </div>
+        <div class="arch-arrow">↔</div>
+        <div class="arch-node worker">
+          <h4>Worker Nodes</h4>
+          <p>vLLM Inference Engine</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Comparison Section -->
+  <section>
+    <div class="container">
+      <h2>Comparison</h2>
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th>Feature</th>
+            <th>Inferna</th>
+            <th>vLLM</th>
+            <th>Ray Serve</th>
+            <th>TGI</th>
+            <th>LocalAI</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Multi-node clustering</td>
+            <td class="check">✓ Built-in</td>
+            <td class="cross">✗ Single node</td>
+            <td class="check">✓ Complex setup</td>
+            <td class="cross">✗ Single node</td>
+            <td class="check">✓ Limited</td>
+          </tr>
+          <tr>
+            <td>OpenAI API compatible</td>
+            <td class="check">✓</td>
+            <td class="check">✓</td>
+            <td class="check">✓</td>
+            <td class="check">✓</td>
+            <td class="check">✓</td>
+          </tr>
+          <tr>
+            <td>One-command deploy</td>
+            <td class="highlight">✓ Docker Compose</td>
+            <td class="check">✓</td>
+            <td class="cross">✗ Manual config</td>
+            <td class="check">✓</td>
+            <td class="check">✓</td>
+          </tr>
+          <tr>
+            <td>Real-time dashboard</td>
+            <td class="check">✓ SSE-based</td>
+            <td class="cross">✗</td>
+            <td class="cross">✗</td>
+            <td class="cross">✗</td>
+            <td class="check">✓ Basic</td>
+          </tr>
+          <tr>
+            <td>Auto-scheduler</td>
+            <td class="highlight">✓ VRAM + Load</td>
+            <td class="cross">✗</td>
+            <td class="check">✓ Manual</td>
+            <td class="cross">✗</td>
+            <td class="cross">✗</td>
+          </tr>
+          <tr>
+            <td>JWT Authentication</td>
+            <td class="check">✓ Built-in</td>
+            <td class="cross">✗</td>
+            <td class="check">✓ Custom</td>
+            <td class="cross">✗</td>
+            <td class="cross">✗</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Use Cases Section -->
+  <section>
+    <div class="container">
+      <h2>Use Cases</h2>
+      <div class="use-cases-grid">
+        <div class="use-case-card">
+          <div class="use-case-icon">🏠</div>
+          <h3>Home Cluster</h3>
+          <p>Unite multiple GPU servers at home into a single inference cluster. Share models across machines efficiently.</p>
+        </div>
+        <div class="use-case-card">
+          <div class="use-case-icon">🌐</div>
+          <h3>Edge Inference</h3>
+          <p>Deploy across geographically distributed edge nodes. Route requests to the nearest available GPU.</p>
+        </div>
+        <div class="use-case-card">
+          <div class="use-case-icon">👥</div>
+          <h3>Team Collaboration</h3>
+          <p>Share GPU resources across your team. Centralized model management with per-user API keys.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <a href="https://github.com/inferna/inferna" target="_blank" rel="noopener noreferrer">
+        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" style="display: block; margin: 0 auto;">
+          <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+        </svg>
+      </a>
+      <p>
+        <a href="https://github.com/inferna/inferna" target="_blank" rel="noopener noreferrer">View on GitHub</a>
+        ·
+        <span>MIT License</span>
+      </p>
+      <p style="font-size: 0.85rem; margin-top: 8px;">
+        Built with ❤️ for the open-source community
+      </p>
+    </div>
+  </footer>
+</body>
+</html>

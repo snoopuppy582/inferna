@@ -12,6 +12,14 @@ interface NodeData {
   status: 'online' | 'offline' | 'busy' | 'degraded';
   vram_used: number;
   vram_total: number;
+  gpus?: Array<{
+    id: number;
+    name: string;
+    utilization: number;
+    vram_used: number;
+    vram_total: number;
+    temperature: number;
+  }>;
 }
 
 function SkeletonCard() {
@@ -31,6 +39,8 @@ export default function Dashboard() {
   const [gpuUtilData, setGpuUtilData] = useState<Array<{ timestamp: string; value: number }>>([]);
   const [vramData, setVramData] = useState<Array<{ timestamp: string; value: number }>>([]);
 
+  const [error, setError] = useState<string | null>(null);
+
   const fetchData = useCallback(async () => {
     try {
       const [status, nodesData] = await Promise.all([
@@ -39,21 +49,55 @@ export default function Dashboard() {
       ]);
       setClusterStatus(status);
       setNodes(nodesData as NodeData[]);
+      setError(null);
 
-      // Generate mock chart data for MVP
+      // Derive chart data from real node metrics
       const now = Date.now();
-      const mockGpuUtil = Array.from({ length: 12 }, (_, i) => ({
-        timestamp: new Date(now - (11 - i) * 5 * 60 * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        value: Math.round(45 + Math.random() * 40),
-      }));
-      const mockVram = Array.from({ length: 12 }, (_, i) => ({
-        timestamp: new Date(now - (11 - i) * 5 * 60 * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        value: Math.round(30 + Math.random() * 50),
-      }));
-      setGpuUtilData(mockGpuUtil);
-      setVramData(mockVram);
-    } catch {
-      // Silently handle errors for MVP
+      const nodesWithGpus = (nodesData as NodeData[]).filter(n => n.gpus && n.gpus.length > 0);
+
+      if (nodesWithGpus.length > 0) {
+        // GPU utilization: average across all GPUs
+        const gpuUtil = nodesWithGpus.flatMap(n =>
+          (n.gpus || []).map(gpu => ({
+            timestamp: new Date(now).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            value: Math.round(gpu.utilization),
+          }))
+        );
+        // Aggregate into time-series buckets (average per timestamp)
+        const aggregatedUtil = gpuUtil.reduce<Array<{ timestamp: string; value: number }>>((acc, entry) => {
+          const existing = acc.find(a => a.timestamp === entry.timestamp);
+          if (existing) {
+            existing.value = Math.round((existing.value + entry.value) / 2);
+          } else {
+            acc.push({ ...entry });
+          }
+          return acc;
+        }, []);
+
+        // VRAM usage: percentage across all nodes
+        const vramEntries = nodesWithGpus.map(n => ({
+          timestamp: new Date(now).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          value: n.vram_total ? Math.round((n.vram_used / n.vram_total) * 100) : 0,
+        }));
+        const aggregatedVram = vramEntries.reduce<Array<{ timestamp: string; value: number }>>((acc, entry) => {
+          const existing = acc.find(a => a.timestamp === entry.timestamp);
+          if (existing) {
+            existing.value = Math.round((existing.value + entry.value) / 2);
+          } else {
+            acc.push({ ...entry });
+          }
+          return acc;
+        }, []);
+
+        setGpuUtilData(aggregatedUtil.length > 0 ? aggregatedUtil : [{ timestamp: 'Now', value: 0 }]);
+        setVramData(aggregatedVram.length > 0 ? aggregatedVram : [{ timestamp: 'Now', value: 0 }]);
+      } else {
+        // No GPU data available — show empty chart state
+        setGpuUtilData([]);
+        setVramData([]);
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to fetch cluster data');
     } finally {
       setLoading(false);
     }
@@ -107,6 +151,25 @@ export default function Dashboard() {
         <p className="text-slate-400 mt-1">Cluster overview and real-time metrics</p>
       </div>
 
+      {error && (
+        <div className="bg-rose-500/10 border border-rose-500/30 rounded-xl p-4 flex items-start gap-3">
+          <svg className="w-5 h-5 text-rose-500 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" role="img" aria-label="Error icon">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" />
+          </svg>
+          <div className="flex-1">
+            <p className="text-rose-400 text-sm font-medium">Failed to load cluster data</p>
+            <p className="text-rose-300/70 text-xs mt-1">{error}</p>
+          </div>
+          <button
+            type="button"
+            onClick={fetchData}
+            className="text-rose-400 hover:text-rose-300 text-sm font-medium flex-shrink-0"
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-slate-800/50 backdrop-blur border border-slate-700/50 rounded-xl p-5">
@@ -143,18 +206,32 @@ export default function Dashboard() {
 
       {/* Charts Row */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <MetricChart
-          data={gpuUtilData}
-          color="#10b981"
-          title="GPU Utilization"
-          unit="%"
-        />
-        <MetricChart
-          data={vramData}
-          color="#f59e0b"
-          title="VRAM Usage"
-          unit="%"
-        />
+        {gpuUtilData.length > 0 ? (
+          <MetricChart
+            data={gpuUtilData}
+            color="#10b981"
+            title="GPU Utilization"
+            unit="%"
+          />
+        ) : (
+          <div className="bg-slate-800/50 backdrop-blur border border-slate-700/50 rounded-xl p-4 flex flex-col items-center justify-center h-72">
+            <p className="text-slate-500 text-sm">No GPU metrics available</p>
+            <p className="text-slate-600 text-xs mt-1">Connect nodes with GPUs to see utilization data</p>
+          </div>
+        )}
+        {vramData.length > 0 ? (
+          <MetricChart
+            data={vramData}
+            color="#f59e0b"
+            title="VRAM Usage"
+            unit="%"
+          />
+        ) : (
+          <div className="bg-slate-800/50 backdrop-blur border border-slate-700/50 rounded-xl p-4 flex flex-col items-center justify-center h-72">
+            <p className="text-slate-500 text-sm">No VRAM metrics available</p>
+            <p className="text-slate-600 text-xs mt-1">Connect nodes with GPUs to see VRAM data</p>
+          </div>
+        )}
       </div>
 
       {/* Bottom Row: Recent Nodes + Alerts */}

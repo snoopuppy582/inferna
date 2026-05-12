@@ -5,16 +5,47 @@ All notable changes to Inferna are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-05-12
+
+### Added
+- **CI/CD Pipeline**: GitHub Actions workflows for lint, test, build, publish
+- **JWT Authentication**: User model, auth routes (`POST /auth/login`, `GET /auth/me`), `AuthMiddleware`, auto-bootstrap admin user
+- **PostgreSQL Support**: Alembic migrations infrastructure, docker-compose postgres profile, async URL normalization (`postgres://` → `postgresql+asyncpg://`)
+- **Auto-Scheduler**: VRAM/load/geo weighted scoring algorithm, optional `node_id` in API
+- **k8s Operator v1alpha1**: CRDs (`InfernaCluster`, `InfernaWorker`, `InfernaModel`), kopf operator, Helm chart
+- **ErrorBoundary** component for frontend crash recovery
+- **Skeleton loading components** (`CardSkeleton`, `TableSkeleton`)
+- **Community documentation** (`COMMUNITY.md`)
+- **Docker publishing guide** (`PUBLISHING.md`)
+- **GitHub Pages landing page** (`docs/index.html`)
+- **3 draft blog posts** (`docs/blog/`)
+- **GitHub Discussions** config.yml, issue templates
+
+### Changed
+- **README**: Complete rewrite with badges, comparison table, architecture diagram, use cases, community section
+- **Dashboard**: Replaced mock chart data with real `/api/v1/nodes` API data
+- **ModelsPage, NodesPage**: Silent catch blocks replaced with proper error UI
+- **PlaygroundPage**: Added skeleton loading state
+- **docker-compose.yml**: Added PostgreSQL profile, GHCR image tags with `pull_policy`
+- **server/config.py**: Added JWT settings, `auth_enabled` flag
+- **server/database.py**: Added admin user bootstrap, async URL normalization
+- **server/pyproject.toml**: Added `python-jose`, `bcrypt`, `alembic`, `asyncpg` deps
+
+### Tests
+- Server tests expanded from 96 to 205 (+109 new tests)
+- New test files: `test_auth.py`, `test_auth_middleware.py`, `test_auto_scheduler.py`, `test_postgres_migration.py`, `test_config.py`, `test_model_service.py`, `test_models.py`, `test_node_service.py`
+- Total project: 304 tests (205 server + 96 worker + 3 integration)
+- Coverage areas: auth, auto-scheduler, PostgreSQL migration, config, model API, node API
+
+---
+
 ## [Unreleased]
 
 ### Planned
-- PostgreSQL support for horizontal scaling
 - Redis-backed event bus for distributed deployments
-- JWT authentication for API access
 - mTLS for gRPC worker communication
 - P2P model shard distribution across workers
 - Pipeline parallelism for large models
-- Kubernetes deployment manifests
 
 ---
 

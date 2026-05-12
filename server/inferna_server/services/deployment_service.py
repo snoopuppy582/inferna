@@ -13,7 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from inferna_server.grpc_server.server import ClusterGrpcServer
 from inferna_server.models.deployment import Deployment
-from inferna_server.scheduler.stub import SimpleScheduler
+from inferna_server.scheduler import AutoScheduler, SimpleScheduler
 
 logger = structlog.get_logger()
 
@@ -23,7 +23,7 @@ class DeploymentService:
 
     def __init__(
         self,
-        scheduler: SimpleScheduler,
+        scheduler: SimpleScheduler | AutoScheduler,
         grpc_server: ClusterGrpcServer | None = None,
     ) -> None:
         self._scheduler = scheduler
@@ -34,11 +34,23 @@ class DeploymentService:
         self,
         db: AsyncSession,
         model_id: str,
-        node_id: str,
+        node_id: str | None = None,
         engine_config: dict | None = None,
     ) -> Deployment:
         """Create a new deployment, validate through the scheduler, and
         queue a ``DEPLOY_MODEL`` gRPC command for the target worker.
+
+        Parameters
+        ----------
+        db:
+            Database session.
+        model_id:
+            Model to deploy.
+        node_id:
+            Target node. If ``None``, auto-schedule (requires a scheduler
+            that supports auto-selection, such as ``AutoScheduler``).
+        engine_config:
+            Optional engine configuration overrides.
 
         Returns
         -------
@@ -53,7 +65,7 @@ class DeploymentService:
         # Create deployment record
         deployment = Deployment(
             model_id=model_id,
-            node_id=node_id,
+            node_id=resolved_node,
             status="pending",
             engine_config_json=json.dumps(resolved_config),
             started_at=datetime.now(timezone.utc),
@@ -66,7 +78,7 @@ class DeploymentService:
             "deployment_created",
             deployment_id=str(deployment.id),
             model_id=model_id,
-            node_id=node_id,
+            node_id=resolved_node,
         )
 
         # Queue gRPC command for the target worker
@@ -78,7 +90,7 @@ class DeploymentService:
             hf_repo_id = model.hf_repo_id if model else ""
 
             self._grpc_server.queue_command(
-                node_id=node_id,
+                node_id=resolved_node,
                 command_type="DEPLOY_MODEL",
                 payload=json.dumps(
                     {

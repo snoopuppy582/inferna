@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from inferna_server.api.router import api_router
 from inferna_server.config import settings
 from inferna_server.database import init_db
+from inferna_server.middleware.auth import AuthMiddleware
 from inferna_server.middleware.errors import global_exception_handler
 from inferna_server.middleware.logging import RequestLoggingMiddleware
 
@@ -93,6 +94,16 @@ def create_app() -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
+
+    # ── JWT authentication ──────────────────────────────────────────
+    if settings.registration_token:
+        logger.info(
+            "auth_enabled_with_registration_token",
+            registration_configured=True,
+        )
+    else:
+        logger.warning("registration_token is empty — login disabled")
+    app.add_middleware(AuthMiddleware)
 
     # ── Request logging (trace_id, duration) ────────────────────────
     app.add_middleware(RequestLoggingMiddleware)

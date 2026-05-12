@@ -22,6 +22,7 @@ export default function ModelsPage() {
   const [deployments, setDeployments] = useState<DeploymentInfo[]>([]);
   const [nodes, setNodes] = useState<NodeInfo[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [showDeployModal, setShowDeployModal] = useState(false);
   const [deployForm, setDeployForm] = useState({
     modelId: '',
@@ -41,8 +42,8 @@ export default function ModelsPage() {
       setModels(modelsData);
       setDeployments(deploymentsData);
       setNodes(nodesData);
-    } catch {
-      // Silently handle for MVP
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to fetch data');
     } finally {
       setLoading(false);
     }
@@ -79,8 +80,8 @@ export default function ModelsPage() {
       setShowDeployModal(false);
       setDeployForm({ modelId: '', nodeId: '', quantization: 'none', tensorParallelSize: '1' });
       fetchData();
-    } catch {
-      // Silently handle for MVP
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to deploy model');
     } finally {
       setDeploying(false);
     }
@@ -90,8 +91,8 @@ export default function ModelsPage() {
     try {
       await api.deleteDeployment(id);
       fetchData();
-    } catch {
-      // Silently handle for MVP
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to stop deployment');
     }
   };
 
@@ -120,15 +121,35 @@ export default function ModelsPage() {
           <p className="text-slate-400 mt-1">Deploy and manage AI models across the cluster</p>
         </div>
         <button
+          type="button"
           onClick={() => setShowDeployModal(true)}
           className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 rounded-lg hover:bg-emerald-500/20 transition-colors text-sm font-medium"
         >
-          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" role="img" aria-label="Add icon">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
           </svg>
           Deploy New Model
         </button>
       </div>
+
+      {error && (
+        <div className="bg-rose-500/10 border border-rose-500/30 rounded-xl p-4 flex items-start gap-3">
+          <svg className="w-5 h-5 text-rose-500 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" role="img" aria-label="Error icon">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" />
+          </svg>
+          <div className="flex-1">
+            <p className="text-rose-400 text-sm font-medium">Operation failed</p>
+            <p className="text-rose-300/70 text-xs mt-1">{error}</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setError(null)}
+            className="text-rose-400 hover:text-rose-300 text-sm font-medium flex-shrink-0"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
 
       {/* Registered Models Table */}
       <div className="bg-slate-800/50 backdrop-blur border border-slate-700/50 rounded-xl overflow-hidden">

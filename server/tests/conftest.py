@@ -6,23 +6,20 @@ seed data, and mock gRPC infrastructure.
 
 from __future__ import annotations
 
+from collections.abc import AsyncGenerator
 from datetime import datetime, timezone
-from typing import Any, AsyncGenerator
-from uuid import uuid4
 
-import pytest
 import pytest_asyncio
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
+from inferna_server.models.base import AsyncBase
+from inferna_server.models.node import Node
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
     AsyncSession,
     async_sessionmaker,
     create_async_engine,
 )
-
-from inferna_server.models.base import AsyncBase
-from inferna_server.models.node import Node
 
 # =========================================================================
 # Database fixtures

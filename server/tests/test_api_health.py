@@ -4,8 +4,6 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-import pytest
-
 if TYPE_CHECKING:
     from httpx import AsyncClient
 
@@ -28,3 +26,19 @@ class TestHealthEndpoint:
         """The response should have ``application/json`` content type."""
         resp = await async_client.get("/health")
         assert resp.headers["content-type"] == "application/json"
+
+    async def test_health_works_with_auth_enabled(
+        self,
+        async_client: AsyncClient,
+    ) -> None:
+        """Health endpoint works even when auth is enabled."""
+        from inferna_server.config import settings
+
+        _orig = settings.auth_enabled
+        settings.auth_enabled = True
+        try:
+            resp = await async_client.get("/health")
+            assert resp.status_code == 200
+            assert resp.json() == {"status": "ok"}
+        finally:
+            settings.auth_enabled = _orig

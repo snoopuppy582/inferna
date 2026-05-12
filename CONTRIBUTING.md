@@ -146,6 +146,17 @@ docs: update installation instructions
 test: add integration tests for health service
 ```
 
+## Community
+
+Join the Inferna community:
+
+- [GitHub Discussions](https://github.com/inferna/inferna/discussions) — Ask questions, share ideas, and connect with other users
+- [Discord](https://discord.gg/inferna) — Real-time chat with the community
+- [Telegram](https://t.me/inferna) — Group chat and updates
+- [Twitter/X](https://twitter.com/inferna) — Announcements and news
+
+See [COMMUNITY.md](./COMMUNITY.md) for a full list of community channels.
+
 ## Questions?
 
 Feel free to open an issue or discussion if you have questions about contributing. We're happy to help!

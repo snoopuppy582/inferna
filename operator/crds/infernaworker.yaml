@@ -1,0 +1,33 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: infernaworkers.inferna.io
+spec:
+  group: inferna.io
+  names:
+    kind: InfernaWorker
+    plural: infernaworkers
+    singular: infernaworker
+    shortNames:
+      - iw
+  scope: Namespaced
+  versions:
+    - name: v1alpha1
+      served: true
+      storage: true
+      schema:
+        openAPIV3Schema:
+          type: object
+          properties:
+            spec:
+              type: object
+              properties:
+                clusterRef:
+                  type: string
+                gpuCount:
+                  type: integer
+                  default: 1
+                nodeName:
+                  type: string
+              required:
+                - clusterRef

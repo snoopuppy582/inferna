@@ -7,28 +7,25 @@ failure with retry, and rate-limit enforcement.
 
 from __future__ import annotations
 
+from collections.abc import AsyncGenerator
 from datetime import datetime, timezone
-from typing import Any, AsyncGenerator
 from unittest.mock import AsyncMock, MagicMock, patch
 
-import pytest
 import pytest_asyncio
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
+from inferna_server.api.openai import RateLimiter, get_rate_limiter
+from inferna_server.api.openai import router as openai_router
+from inferna_server.models.base import AsyncBase
+from inferna_server.models.deployment import Deployment
+from inferna_server.models.model import ModelMetadata
+from inferna_server.models.node import Node
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
     AsyncSession,
     async_sessionmaker,
     create_async_engine,
 )
-
-from inferna_server.api.openai import get_rate_limiter
-from inferna_server.api.openai import RateLimiter
-from inferna_server.api.openai import router as openai_router
-from inferna_server.models.base import AsyncBase
-from inferna_server.models.deployment import Deployment
-from inferna_server.models.model import ModelMetadata
-from inferna_server.models.node import Node
 
 # =========================================================================
 # Fixtures
@@ -110,10 +107,9 @@ async def app(
     Individual test methods can override ``get_rate_limiter`` for
     rate-limit scenarios.
     """
+    import inferna_server.database as db_mod
     from inferna_server.database import async_session as _orig_async_session
     from inferna_server.database import get_db as _orig_get_db
-
-    import inferna_server.database as db_mod
 
     factory = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
     db_mod.async_session = factory

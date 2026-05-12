@@ -4,6 +4,7 @@ from inferna_server.models.gpu import GPU
 from inferna_server.models.metric import MetricSnapshot
 from inferna_server.models.model import ModelMetadata
 from inferna_server.models.node import Node
+from inferna_server.models.user import User
 
 __all__ = [
     "AsyncBase",
@@ -12,4 +13,5 @@ __all__ = [
     "ModelMetadata",
     "Deployment",
     "MetricSnapshot",
+    "User",
 ]

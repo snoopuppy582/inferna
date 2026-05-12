@@ -11,6 +11,7 @@ const registrationCommand = `curl -X POST http://localhost:8000/api/v1/nodes \\
 export default function NodesPage() {
   const [nodes, setNodes] = useState<NodeInfo[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [expandedNodeId, setExpandedNodeId] = useState<string | null>(null);
   const [showAddModal, setShowAddModal] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -19,8 +20,8 @@ export default function NodesPage() {
     try {
       const data = await api.getNodes();
       setNodes(data);
-    } catch {
-      // Silently handle for MVP
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to fetch nodes');
     } finally {
       setLoading(false);
     }
@@ -76,15 +77,35 @@ export default function NodesPage() {
           <p className="text-slate-400 mt-1">Manage and monitor cluster nodes</p>
         </div>
         <button
+          type="button"
           onClick={() => setShowAddModal(true)}
           className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 rounded-lg hover:bg-emerald-500/20 transition-colors text-sm font-medium"
         >
-          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" role="img" aria-label="Add icon">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
           </svg>
           Add Node
         </button>
       </div>
+
+      {error && (
+        <div className="bg-rose-500/10 border border-rose-500/30 rounded-xl p-4 flex items-start gap-3">
+          <svg className="w-5 h-5 text-rose-500 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" role="img" aria-label="Error icon">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" />
+          </svg>
+          <div className="flex-1">
+            <p className="text-rose-400 text-sm font-medium">Failed to load nodes</p>
+            <p className="text-rose-300/70 text-xs mt-1">{error}</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setError(null)}
+            className="text-rose-400 hover:text-rose-300 text-sm font-medium flex-shrink-0"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
 
       {/* Node Table */}
       <div className="bg-slate-800/50 backdrop-blur border border-slate-700/50 rounded-xl overflow-hidden">

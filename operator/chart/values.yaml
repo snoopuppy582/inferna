@@ -1,0 +1,39 @@
+# -- Number of operator replicas
+replicaCount: 1
+
+image:
+  # -- Operator image repository
+  repository: ghcr.io/inferna/inferna-operator
+  # -- Image tag
+  tag: latest
+  # -- Image pull policy
+  pullPolicy: IfNotPresent
+
+serviceAccount:
+  # -- Create a service account for the operator
+  create: true
+  # -- Service account name (auto-generated if create=true and name="")
+  name: ""
+
+rbac:
+  # -- Create ClusterRole and ClusterRoleBinding for the operator
+  create: true
+
+resources:
+  # -- Resource limits and requests for the operator pod
+  {}
+  # limits:
+  #   cpu: 500m
+  #   memory: 256Mi
+  # requests:
+  #   cpu: 100m
+  #   memory: 128Mi
+
+# -- Node selector for the operator pod
+nodeSelector: {}
+
+# -- Tolerations for the operator pod
+tolerations: []
+
+# -- Affinity rules for the operator pod
+affinity: {}

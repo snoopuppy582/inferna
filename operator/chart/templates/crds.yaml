@@ -1,0 +1,11 @@
+# CRDs are installed separately via `kubectl apply -f operator/crds/`.
+#
+# Helm 3 does not support updating CRDs via templates because CRDs are
+# cluster-scoped resources and Helm manages namespaced releases. Installing
+# CRDs via Helm templates can cause issues on upgrade/delete.
+#
+# To install CRDs:
+#   kubectl apply -f operator/crds/
+#
+# Alternatively, place raw CRD YAML in operator/chart/crds/ for Helm-native
+# CRD lifecycle management (Helm 3.8+ supports --skip-crds on upgrade).
