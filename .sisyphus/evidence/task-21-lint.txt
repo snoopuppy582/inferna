@@ -1,0 +1,28 @@
+=== TASK 21 - Code Quality Pass ===
+
+## ruff check result (source only, excluding proto)
+
+SERVER: All checks passed!
+WORKER: All checks passed!
+
+## ruff format --check result
+
+53 files already formatted
+
+## Changes Made:
+1. Removed duplicate [tool.ruff] configs from server/pyproject.toml and worker/pyproject.toml
+2. Added B008 (FastAPI Depends()) to global ignore in ruff.toml
+3. Added UP017 (datetime.UTC) to global ignore (Python 3.10 compatibility)
+4. Added E501 per-file-ignore for test files
+5. Removed unused imports (F401): HTTPException, GPU, Node, math, field, os, signal, timezone
+6. Removed unused variable assignment (F841): heartbeat_task
+7. Replaced try/except/pass with contextlib.suppress (SIM105) in 5 locations
+8. Fixed B904: added 'from exc' to raise inside except in deployments.py
+9. Broke long lines (E501) in manager.py, gpu_monitor.py, main.py
+10. Replaced asyncio.TimeoutError with TimeoutError (UP041) in sse.py and vllm_engine.py
+11. Replaced hardcoded 8000 port with _VLLM_DEFAULT_PORT constant in openai.py
+12. Ran ruff format on 19 files (12 server, 7 worker)
+13. Sorted imports (I001) in several files
+14. No print() statements found in source code
+15. No bare except: clauses found
+16. One TODO comment kept intentionally (maps to Task 11)

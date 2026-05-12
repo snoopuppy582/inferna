@@ -1,0 +1,1 @@
+﻿SUCCESS: proto/cluster.proto compiled without errors

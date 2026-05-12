@@ -1,0 +1,62 @@
+﻿server\inferna_server\api\deployments.py:34:20: UP045 [*] Use `X | None` for type annotations
+server\inferna_server\api\deployments.py:42:24: B008 Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+server\inferna_server\api\deployments.py:43:17: B008 Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+server\inferna_server\api\deployments.py:64:9: B904 Within an `except` clause, raise exceptions with `raise ... from err` or `raise ... from None` to distinguish them from errors in exception handling
+server\inferna_server\api\deployments.py:73:47: B008 Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+server\inferna_server\api\deployments.py:92:24: B008 Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+server\inferna_server\api\deployments.py:114:24: B008 Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+server\inferna_server\api\deployments.py:115:17: B008 Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+server\inferna_server\api\models.py:1:41: F401 [*] `fastapi.HTTPException` imported but unused
+server\inferna_server\api\models.py:34:42: B008 Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+server\inferna_server\api\models.py:43:24: B008 Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+server\inferna_server\api\nodes.py:5:35: F401 [*] `inferna_server.models.GPU` imported but unused
+server\inferna_server\api\nodes.py:5:40: F401 [*] `inferna_server.models.Node` imported but unused
+server\inferna_server\api\nodes.py:12:41: B008 Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+server\inferna_server\api\nodes.py:19:53: B008 Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+server\inferna_server\api\nodes.py:31:24: B008 Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+server\inferna_server\api\openai.py:96:18: UP045 [*] Use `X | None` for type annotations
+server\inferna_server\api\openai.py:97:17: UP045 [*] Use `X | None` for type annotations
+server\inferna_server\api\openai.py:98:12: UP045 [*] Use `X | None` for type annotations
+server\inferna_server\api\openai.py:105:18: UP045 [*] Use `X | None` for type annotations
+server\inferna_server\api\openai.py:106:17: UP045 [*] Use `X | None` for type annotations
+server\inferna_server\api\openai.py:107:12: UP045 [*] Use `X | None` for type annotations
+server\inferna_server\api\openai.py:117:6: UP045 [*] Use `X | None` for type annotations
+server\inferna_server\api\openai.py:153:6: UP045 [*] Use `X | None` for type annotations
+server\inferna_server\api\openai.py:222:11: UP045 [*] Use `X | None` for type annotations
+server\inferna_server\api\openai.py:244:24: B008 Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+server\inferna_server\api\openai.py:282:24: B008 Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+server\inferna_server\api\openai.py:283:28: B008 Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+server\inferna_server\api\openai.py:326:24: B008 Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+server\inferna_server\api\openai.py:327:28: B008 Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+server\inferna_server\api\router.py:1:1: I001 [*] Import block is un-sorted or un-formatted
+server\inferna_server\api\sse.py:85:24: UP041 [*] Replace aliased errors with `TimeoutError`
+server\inferna_server\grpc_server\server.py:7:1: I001 [*] Import block is un-sorted or un-formatted
+server\inferna_server\grpc_server\server.py:102:54: UP017 [*] Use `datetime.UTC` alias
+server\inferna_server\grpc_server\server.py:136:43: UP017 [*] Use `datetime.UTC` alias
+server\inferna_server\grpc_server\server.py:137:44: UP017 [*] Use `datetime.UTC` alias
+server\inferna_server\grpc_server\server.py:195:50: UP017 [*] Use `datetime.UTC` alias
+server\inferna_server\grpc_server\server.py:203:56: UP017 [*] Use `datetime.UTC` alias
+server\inferna_server\grpc_server\server.py:206:39: UP017 [*] Use `datetime.UTC` alias
+server\inferna_server\grpc_server\server.py:354:23: UP045 [*] Use `X | None` for type annotations
+server\inferna_server\grpc_server\server.py:443:9: I001 [*] Import block is un-sorted or un-formatted
+server\inferna_server\main.py:1:1: I001 [*] Import block is un-sorted or un-formatted
+server\inferna_server\models\__init__.py:1:1: I001 [*] Import block is un-sorted or un-formatted
+server\inferna_server\models\deployment.py:1:22: F401 [*] `datetime.datetime` imported but unused
+server\inferna_server\models\gpu.py:1:22: F401 [*] `datetime.datetime` imported but unused
+server\inferna_server\models\gpu.py:4:32: F401 [*] `sqlalchemy.DateTime` imported but unused
+server\inferna_server\models\gpu.py:4:78: F401 [*] `sqlalchemy.Text` imported but unused
+server\inferna_server\scheduler\stub.py:36:24: UP045 [*] Use `X | None` for type annotations
+server\inferna_server\services\deployment_service.py:17:43: F401 [*] `inferna_server.scheduler.stub.InsufficientResourcesError` imported but unused
+server\inferna_server\services\deployment_service.py:28:22: UP045 [*] Use `X | None` for type annotations
+server\inferna_server\services\deployment_service.py:39:24: UP045 [*] Use `X | None` for type annotations
+server\inferna_server\services\deployment_service.py:60:37: UP017 [*] Use `datetime.UTC` alias
+server\inferna_server\services\deployment_service.py:108:10: UP045 [*] Use `X | None` for type annotations
+server\inferna_server\services\deployment_service.py:117:16: UP045 [*] Use `X | None` for type annotations
+server\inferna_server\services\deployment_service.py:125:50: UP017 [*] Use `datetime.UTC` alias
+server\inferna_server\services\deployment_service.py:143:10: UP045 [*] Use `X | None` for type annotations
+server\inferna_server\services\event_bus.py:11:8: F401 [*] `json` imported but unused
+server\inferna_server\services\event_bus.py:12:36: F401 [*] `dataclasses.field` imported but unused
+server\inferna_server\services\health_service.py:7:1: I001 [*] Import block is un-sorted or un-formatted
+server\inferna_server\services\health_service.py:78:31: UP017 [*] Use `datetime.UTC` alias
+Found 60 errors.
+[*] 43 fixable with the `--fix` option.

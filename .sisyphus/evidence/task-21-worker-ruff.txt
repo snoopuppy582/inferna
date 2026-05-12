@@ -1,0 +1,48 @@
+﻿worker\inferna_worker\engine\__init__.py:1:1: I001 [*] Import block is un-sorted or un-formatted
+worker\inferna_worker\engine\base.py:50:23: UP045 [*] Use `X | None` for type annotations
+worker\inferna_worker\engine\base.py:56:31: UP045 [*] Use `X | None` for type annotations
+worker\inferna_worker\engine\manager.py:6:8: F401 [*] `math` imported but unused
+worker\inferna_worker\engine\manager.py:7:36: F401 [*] `dataclasses.field` imported but unused
+worker\inferna_worker\engine\manager.py:58:18: UP045 [*] Use `X | None` for type annotations
+worker\inferna_worker\engine\manager.py:90:24: UP045 [*] Use `X | None` for type annotations
+worker\inferna_worker\engine\manager.py:130:13: SIM105 Use `contextlib.suppress(asyncio.CancelledError)` instead of `try`-`except`-`pass`
+worker\inferna_worker\engine\manager.py:145:49: UP045 [*] Use `X | None` for type annotations
+worker\inferna_worker\engine\manager.py:150:53: UP045 [*] Use `X | None` for type annotations
+worker\inferna_worker\engine\manager.py:250:101: E501 Line too long (107 > 100)
+worker\inferna_worker\engine\vllm_engine.py:6:8: F401 [*] `os` imported but unused
+worker\inferna_worker\engine\vllm_engine.py:7:8: F401 [*] `signal` imported but unused
+worker\inferna_worker\engine\vllm_engine.py:29:24: UP045 [*] Use `X | None` for type annotations
+worker\inferna_worker\engine\vllm_engine.py:30:21: UP045 [*] Use `X | None` for type annotations
+worker\inferna_worker\engine\vllm_engine.py:31:25: UP045 [*] Use `X | None` for type annotations
+worker\inferna_worker\engine\vllm_engine.py:32:27: UP045 [*] Use `X | None` for type annotations
+worker\inferna_worker\engine\vllm_engine.py:38:35: UP045 [*] Use `X | None` for type annotations
+worker\inferna_worker\engine\vllm_engine.py:39:35: UP045 [*] Use `X | None` for type annotations
+worker\inferna_worker\engine\vllm_engine.py:49:23: UP045 [*] Use `X | None` for type annotations
+worker\inferna_worker\engine\vllm_engine.py:51:15: UP045 [*] Use `X | None` for type annotations
+worker\inferna_worker\engine\vllm_engine.py:136:9: SIM105 Use `contextlib.suppress(ProcessLookupError)` instead of `try`-`except`-`pass`
+worker\inferna_worker\engine\vllm_engine.py:143:16: UP041 [*] Replace aliased errors with `TimeoutError`
+worker\inferna_worker\engine\vllm_engine.py:145:13: SIM105 Use `contextlib.suppress(ProcessLookupError)` instead of `try`-`except`-`pass`
+worker\inferna_worker\engine\vllm_engine.py:185:23: UP045 [*] Use `X | None` for type annotations
+worker\inferna_worker\engine\vllm_engine.py:189:31: UP045 [*] Use `X | None` for type annotations
+worker\inferna_worker\engine\vllm_engine.py:202:42: UP045 [*] Use `X | None` for type annotations
+worker\inferna_worker\gpu_monitor.py:142:101: E501 Line too long (103 > 100)
+worker\inferna_worker\gpu_monitor.py:191:17: SIM105 Use `contextlib.suppress(Exception)` instead of `try`-`except`-`pass`
+worker\inferna_worker\grpc_client.py:1:1: I001 [*] Import block is un-sorted or un-formatted
+worker\inferna_worker\grpc_client.py:7:8: F401 [*] `grpc` imported but unused
+worker\inferna_worker\grpc_client.py:18:5: F401 [*] `inferna_worker.proto.cluster_pb2.RegisterResponse` imported but unused
+worker\inferna_worker\grpc_client.py:46:22: UP045 [*] Use `X | None` for type annotations
+worker\inferna_worker\grpc_client.py:50:24: UP045 [*] Use `X | None` for type annotations
+worker\inferna_worker\grpc_client.py:51:21: UP045 [*] Use `X | None` for type annotations
+worker\inferna_worker\grpc_client.py:52:24: UP045 [*] Use `X | None` for type annotations
+worker\inferna_worker\grpc_client.py:61:26: UP045 [*] Use `X | None` for type annotations
+worker\inferna_worker\heartbeat.py:12:38: F401 [*] `inferna_worker.lifecycle.WorkerState` imported but unused
+worker\inferna_worker\heartbeat.py:13:46: F401 [*] `inferna_worker.proto.cluster_pb2.HeartbeatRequest` imported but unused
+worker\inferna_worker\heartbeat.py:39:22: UP045 [*] Use `X | None` for type annotations
+worker\inferna_worker\main.py:34:101: E501 Line too long (104 > 100)
+worker\inferna_worker\main.py:53:9: SIM105 Use `contextlib.suppress(NotImplementedError)` instead of `try`-`except`-`pass`
+worker\inferna_worker\main.py:64:18: UP045 [*] Use `X | None` for type annotations
+worker\inferna_worker\main.py:65:18: UP045 [*] Use `X | None` for type annotations
+worker\inferna_worker\main.py:66:21: UP045 [*] Use `X | None` for type annotations
+worker\inferna_worker\main.py:106:9: F841 Local variable `heartbeat_task` is assigned to but never used
+Found 46 errors.
+[*] 37 fixable with the `--fix` option (2 hidden fixes can be enabled with the `--unsafe-fixes` option).

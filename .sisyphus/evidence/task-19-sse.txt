@@ -1,0 +1,8 @@
+﻿
+=== SSE /api/v1/events ===
+HTTP 200
+Content-Type: text/event-stream; charset=utf-8
+
+: connected as 0e9e158e-2b9d-400f-bcf9-cfe90ccc2154
+
+

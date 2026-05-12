@@ -1,0 +1,30 @@
+﻿2026-05-12 15:34:22 [info     ] server_starting                host=0.0.0.0 port=8002
+2026-05-12 15:34:22 [debug    ] grpc_reflection_enabled        services=('inferna.cluster.ControlPlane',)
+2026-05-12 15:34:22 [info     ] grpc_server_started            address=0.0.0.0:50052
+2026-05-12 15:34:22 [info     ] health_check_started           check_interval=5 node_timeout=15
+2026-05-12 15:34:42 [info     ] request                        duration_ms=0 method=GET path=/health status_code=200 trace_id=81f255ce95b8
+INFO:     127.0.0.1:52786 - "GET /health HTTP/1.1" 200 OK
+2026-05-12 15:34:52 [info     ] request                        duration_ms=0 method=GET path=/health status_code=200 trace_id=8381d7e57245
+INFO:     127.0.0.1:52834 - "GET /health HTTP/1.1" 200 OK
+2026-05-12 15:35:01 [info     ] request                        duration_ms=15 method=GET path=/api/v1/nodes status_code=200 trace_id=04337fbb65a8
+INFO:     127.0.0.1:52844 - "GET /api/v1/nodes HTTP/1.1" 200 OK
+2026-05-12 15:35:02 [info     ] request                        duration_ms=0 method=GET path=/api/v1/models status_code=200 trace_id=052f1adfc647
+INFO:     127.0.0.1:52848 - "GET /api/v1/models HTTP/1.1" 200 OK
+2026-05-12 15:35:03 [info     ] request                        duration_ms=15 method=GET path=/api/v1/deployments status_code=200 trace_id=0e5fe91e3abd
+INFO:     127.0.0.1:52850 - "GET /api/v1/deployments HTTP/1.1" 200 OK
+2026-05-12 15:35:09 [info     ] request                        duration_ms=0 method=GET path=/api/v1/nodes status_code=200 trace_id=e226fe514527
+INFO:     127.0.0.1:59550 - "GET /api/v1/nodes HTTP/1.1" 200 OK
+2026-05-12 15:35:09 [info     ] request                        duration_ms=0 method=GET path=/api/v1/models status_code=200 trace_id=0434ab325b9a
+INFO:     127.0.0.1:59550 - "GET /api/v1/models HTTP/1.1" 200 OK
+2026-05-12 15:35:09 [info     ] request                        duration_ms=0 method=GET path=/api/v1/deployments status_code=200 trace_id=99390015b2d7
+INFO:     127.0.0.1:59550 - "GET /api/v1/deployments HTTP/1.1" 200 OK
+2026-05-12 15:35:20 [debug    ] subscriber_added               component=event_bus subscriber_id=aa7b59ea-3cc6-4c7a-b4fe-02a6f29aa9c2 total=1 trace_id=d0b866085b50
+2026-05-12 15:35:20 [info     ] sse_client_connected           subscriber_id=aa7b59ea-3cc6-4c7a-b4fe-02a6f29aa9c2 trace_id=d0b866085b50
+2026-05-12 15:35:20 [info     ] request                        duration_ms=0 method=GET path=/api/v1/events status_code=200 trace_id=d0b866085b50
+INFO:     127.0.0.1:59607 - "GET /api/v1/events HTTP/1.1" 200 OK
+2026-05-12 15:35:21 [debug    ] subscriber_removed             component=event_bus subscriber_id=aa7b59ea-3cc6-4c7a-b4fe-02a6f29aa9c2 total=0 trace_id=d0b866085b50
+2026-05-12 15:35:22 [info     ] request                        duration_ms=0 method=GET path=/v1/models status_code=200 trace_id=b838dab98e69
+INFO:     127.0.0.1:59611 - "GET /v1/models HTTP/1.1" 200 OK
+2026-05-12 15:35:29 [debug    ] subscriber_added               component=event_bus subscriber_id=0e9e158e-2b9d-400f-bcf9-cfe90ccc2154 total=1 trace_id=de1aee404eff
+2026-05-12 15:35:29 [info     ] sse_client_connected           subscriber_id=0e9e158e-2b9d-400f-bcf9-cfe90ccc2154 trace_id=de1aee404eff
+2026-05-12 15:35:29 [info     ] request                        duration_ms=0 method=GET path=/api/v1/events status_code=200 trace_id=de1aee404eff

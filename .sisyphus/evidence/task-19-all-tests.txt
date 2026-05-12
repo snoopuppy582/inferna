@@ -1,0 +1,208 @@
+﻿
+=== SERVER TESTS ===
+============================= test session starts =============================
+platform win32 -- Python 3.10.11, pytest-9.0.2, pluggy-1.6.0 -- C:\Users\admin\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.10_qbz5n2kfra8p0\python.exe
+cachedir: .pytest_cache
+hypothesis profile 'default' -> database=DirectoryBasedExampleDatabase(WindowsPath('C:/Users/admin/Desktop/projects/Inferna/server/.hypothesis/examples'))
+rootdir: C:\Users\admin\Desktop\projects\Inferna\server
+configfile: pyproject.toml
+plugins: anyio-4.9.0, hypothesis-6.92.1, asyncio-1.3.0, cov-7.1.0
+asyncio: mode=auto, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 58 items
+
+tests/test_api_health.py::TestHealthEndpoint::test_health_returns_ok PASSED [  1%]
+tests/test_api_health.py::TestHealthEndpoint::test_health_returns_json PASSED [  3%]
+tests/test_api_health.py::TestHealthEndpoint::test_health_response_has_content_type PASSED [  5%]
+tests/test_deployments.py::TestCreateDeployment::test_successful_creation PASSED [  6%]
+tests/test_deployments.py::TestCreateDeployment::test_with_custom_engine_config PASSED [  8%]
+tests/test_deployments.py::TestCreateDeployment::test_offline_node_returns_400 PASSED [ 10%]
+tests/test_deployments.py::TestCreateDeployment::test_insufficient_vram_returns_400 PASSED [ 12%]
+tests/test_deployments.py::TestListDeployments::test_empty_when_no_deployments PASSED [ 13%]
+tests/test_deployments.py::TestListDeployments::test_returns_deployments PASSED [ 15%]
+tests/test_deployments.py::TestGetDeployment::test_get_existing PASSED   [ 17%]
+tests/test_deployments.py::TestGetDeployment::test_get_nonexistent_returns_404 PASSED [ 18%]
+tests/test_deployments.py::TestDeleteDeployment::test_delete_existing PASSED [ 20%]
+tests/test_deployments.py::TestDeleteDeployment::test_delete_nonexistent_returns_404 PASSED [ 22%]
+tests/test_deployments.py::TestDeploymentService::test_update_status PASSED [ 24%]
+tests/test_deployments.py::TestDeploymentService::test_update_status_with_error PASSED [ 25%]
+tests/test_deployments.py::TestDeploymentService::test_grpc_command_queued_on_create PASSED [ 27%]
+tests/test_deployments.py::TestDeploymentService::test_list_deployments_ordered PASSED [ 29%]
+tests/test_deployments.py::TestDeploymentService::test_delete_deployment_queues_unload PASSED [ 31%]
+tests/test_grpc_server.py::TestRegisterDirect::test_register_with_valid_token PASSED [ 32%]
+tests/test_grpc_server.py::TestRegisterDirect::test_register_with_invalid_token PASSED [ 34%]
+tests/test_grpc_server.py::TestRegisterDirect::test_register_persists_node PASSED [ 36%]
+tests/test_grpc_server.py::TestRegisterDirect::test_register_sets_node_attributes PASSED [ 37%]
+tests/test_grpc_server.py::TestHeartbeatDirect::test_heartbeat_accepted PASSED [ 39%]
+tests/test_grpc_server.py::TestHeartbeatDirect::test_heartbeat_updates_last_seen PASSED [ 41%]
+tests/test_grpc_server.py::TestRegisterViaStub::test_register_success PASSED [ 43%]
+tests/test_grpc_server.py::TestRegisterViaStub::test_register_failure PASSED [ 44%]
+tests/test_grpc_server.py::TestHeartbeatViaStub::test_heartbeat_accepted PASSED [ 46%]
+tests/test_health_service.py::TestHealthCheckService::test_does_not_mark_recent_nodes PASSED [ 48%]
+tests/test_health_service.py::TestHealthCheckService::test_marks_stale_node_offline PASSED [ 50%]
+tests/test_health_service.py::TestHealthCheckService::test_ignores_already_offline_nodes PASSED [ 51%]
+tests/test_health_service.py::TestHealthCheckService::test_only_marks_stale_online_nodes PASSED [ 53%]
+tests/test_health_service.py::TestHealthCheckService::test_stop_sets_running_flag PASSED [ 55%]
+tests/test_nodes.py::TestListNodes::test_list_nodes_empty PASSED         [ 56%]
+tests/test_nodes.py::TestListNodes::test_list_nodes_with_data PASSED     [ 58%]
+tests/test_nodes.py::TestListNodes::test_list_nodes_ordered_by_hostname PASSED [ 60%]
+tests/test_nodes.py::TestGetNode::test_get_node_found PASSED             [ 62%]
+tests/test_nodes.py::TestGetNode::test_get_node_not_found PASSED         [ 63%]
+tests/test_nodes.py::TestGetNodeMetrics::test_get_metrics_empty PASSED   [ 65%]
+tests/test_nodes.py::TestGetNodeMetrics::test_get_metrics_with_data PASSED [ 67%]
+tests/test_nodes.py::TestGetNodeMetrics::test_get_metrics_nonexistent_node PASSED [ 68%]
+tests/test_openai_proxy.py::TestListModels::test_returns_openai_format PASSED [ 70%]
+tests/test_openai_proxy.py::TestListModels::test_no_models_returns_empty_list PASSED [ 72%]
+tests/test_openai_proxy.py::TestChatCompletions::test_non_streaming PASSED [ 74%]
+tests/test_openai_proxy.py::TestChatCompletions::test_streaming PASSED   [ 75%]
+tests/test_openai_proxy.py::TestCompletions::test_non_streaming PASSED   [ 77%]
+tests/test_openai_proxy.py::TestErrors::test_unknown_model_returns_404 PASSED [ 79%]
+tests/test_openai_proxy.py::TestErrors::test_worker_error_retries_once_then_503 PASSED [ 81%]
+tests/test_openai_proxy.py::TestRateLimiting::test_rate_limit_exceeded_returns_429 PASSED [ 82%]
+tests/test_sse.py::TestEventBus::test_subscribe_and_receive PASSED       [ 84%]
+tests/test_sse.py::TestEventBus::test_multiple_subscribers_receive_same_event PASSED [ 86%]
+tests/test_sse.py::TestEventBus::test_unsubscribe_removes_subscriber PASSED [ 87%]
+tests/test_sse.py::TestEventBus::test_queue_full_drops_slow_subscriber PASSED [ 89%]
+tests/test_sse.py::TestEventBus::test_publish_does_not_block_on_full_queue PASSED [ 91%]
+tests/test_sse.py::TestEventBus::test_get_event_blocks_until_event_available PASSED [ 93%]
+tests/test_sse.py::TestSseEndpoint::test_returns_event_stream_content_type PASSED [ 94%]
+tests/test_sse.py::TestSseEndpoint::test_subscriber_cleaned_up_on_disconnect PASSED [ 96%]
+tests/test_sse.py::TestSseEndpoint::test_receives_event_after_publish PASSED [ 98%]
+tests/test_sse.py::TestSseEndpoint::test_subscriber_count_tracks_connections PASSED [100%]
+
+============================= 58 passed in 1.48s ==============================
+
+
+=== WORKER TESTS ===
+============================= test session starts =============================
+platform win32 -- Python 3.10.11, pytest-9.0.2, pluggy-1.6.0 -- C:\Users\admin\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.10_qbz5n2kfra8p0\python.exe
+cachedir: .pytest_cache
+hypothesis profile 'default' -> database=DirectoryBasedExampleDatabase(WindowsPath('C:/Users/admin/Desktop/projects/Inferna/worker/.hypothesis/examples'))
+rootdir: C:\Users\admin\Desktop\projects\Inferna\worker
+configfile: pyproject.toml
+plugins: anyio-4.9.0, hypothesis-6.92.1, asyncio-1.3.0, cov-7.1.0
+asyncio: mode=auto, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 96 items
+
+tests/test_gpu_monitor.py::TestGPUMonitorInit::test_init_no_pynvml_import PASSED [  1%]
+tests/test_gpu_monitor.py::TestGPUMonitorInit::test_init_nvml_failure PASSED [  2%]
+tests/test_gpu_monitor.py::TestGPUMonitorInit::test_init_no_devices PASSED [  3%]
+tests/test_gpu_monitor.py::TestGPUMonitorInit::test_init_with_devices PASSED [  4%]
+tests/test_gpu_monitor.py::TestGPUInfo::test_get_gpu_info_structure PASSED [  5%]
+tests/test_gpu_monitor.py::TestGPUInfo::test_get_gpu_info_required_keys PASSED [  6%]
+tests/test_gpu_monitor.py::TestGPUInfo::test_get_gpu_info_empty_when_no_gpu PASSED [  7%]
+tests/test_gpu_monitor.py::TestGPUInfo::test_get_gpu_info_string_vs_bytes PASSED [  8%]
+tests/test_gpu_monitor.py::TestGPUInfo::test_get_gpu_info_cuda_cc_fallback PASSED [  9%]
+tests/test_gpu_monitor.py::TestMetrics::test_get_metrics_structure PASSED [ 10%]
+tests/test_gpu_monitor.py::TestMetrics::test_get_metrics_required_keys PASSED [ 11%]
+tests/test_gpu_monitor.py::TestMetrics::test_get_metrics_empty_when_no_gpu PASSED [ 12%]
+tests/test_gpu_monitor.py::TestMetrics::test_get_metrics_temperature_fallback PASSED [ 13%]
+tests/test_gpu_monitor.py::TestMetrics::test_get_metrics_power_fallback PASSED [ 14%]
+tests/test_gpu_monitor.py::TestMetrics::test_get_metrics_single_gpu PASSED [ 15%]
+tests/test_gpu_monitor.py::TestCudaVersion::test_get_cuda_version_format PASSED [ 16%]
+tests/test_gpu_monitor.py::TestCudaVersion::test_get_cuda_version_empty_no_gpu PASSED [ 17%]
+tests/test_gpu_monitor.py::TestCudaVersion::test_get_cuda_version_handles_failure PASSED [ 18%]
+tests/test_gpu_monitor.py::TestCudaVersion::test_get_cuda_version_version_parsing PASSED [ 19%]
+tests/test_gpu_monitor.py::TestThreadSafety::test_lock_exists PASSED     [ 20%]
+tests/test_gpu_monitor.py::TestShutdown::test_shutdown_available PASSED  [ 21%]
+tests/test_gpu_monitor.py::TestShutdown::test_shutdown_not_available PASSED [ 22%]
+tests/test_gpu_monitor.py::TestShutdown::test_shutdown_safe_multiple_calls PASSED [ 23%]
+tests/test_gpu_monitor.py::TestGracefulDegradation::test_all_methods_return_empty_no_gpu PASSED [ 25%]
+tests/test_gpu_monitor.py::TestGracefulDegradation::test_partial_query_failure PASSED [ 26%]
+tests/test_gpu_monitor.py::TestGracefulDegradation::test_multiple_gpu_indices_are_correct PASSED [ 27%]
+tests/test_gpu_monitor.py::TestIsAvailable::test_is_available_false_no_pynvml PASSED [ 28%]
+tests/test_gpu_monitor.py::TestIsAvailable::test_is_available_true PASSED [ 29%]
+tests/test_gpu_monitor.py::TestIsAvailable::test_is_available_false_zero_devices PASSED [ 30%]
+tests/test_heartbeat.py::TestCollectMetrics::test_with_gpu_monitor PASSED [ 31%]
+tests/test_heartbeat.py::TestCollectMetrics::test_without_gpu_monitor PASSED [ 32%]
+tests/test_heartbeat.py::TestCollectMetrics::test_gpu_monitor_unavailable PASSED [ 33%]
+tests/test_heartbeat.py::TestRun::test_sends_heartbeat_with_metrics PASSED [ 34%]
+tests/test_heartbeat.py::TestRun::test_resets_failures_on_success PASSED [ 35%]
+tests/test_heartbeat.py::TestRun::test_tracks_consecutive_failures PASSED [ 36%]
+tests/test_heartbeat.py::TestRun::test_breaks_loop_after_max_failures PASSED [ 37%]
+tests/test_heartbeat.py::TestRun::test_stop_halts_loop PASSED            [ 38%]
+tests/test_heartbeat.py::TestRun::test_reconnect_needed_flag PASSED      [ 39%]
+tests/test_vllm_engine.py::TestVLLMEngineConstructor::test_initial_state PASSED [ 40%]
+tests/test_vllm_engine.py::TestVLLMEngineConstructor::test_is_instance_of_base_engine PASSED [ 41%]
+tests/test_vllm_engine.py::TestVLLMEngineStart::test_start_basic PASSED  [ 42%]
+tests/test_vllm_engine.py::TestVLLMEngineStart::test_start_with_explicit_port PASSED [ 43%]
+tests/test_vllm_engine.py::TestVLLMEngineStart::test_start_with_quantization PASSED [ 44%]
+tests/test_vllm_engine.py::TestVLLMEngineStart::test_start_with_tensor_parallel PASSED [ 45%]
+tests/test_vllm_engine.py::TestVLLMEngineStart::test_start_no_tensor_parallel_when_one PASSED [ 46%]
+tests/test_vllm_engine.py::TestVLLMEngineStart::test_command_structure PASSED [ 47%]
+tests/test_vllm_engine.py::TestVLLMEngineStop::test_stop_graceful PASSED [ 48%]
+tests/test_vllm_engine.py::TestVLLMEngineStop::test_stop_force_kill PASSED [ 50%]
+tests/test_vllm_engine.py::TestVLLMEngineStop::test_stop_when_not_running PASSED [ 51%]
+tests/test_vllm_engine.py::TestVLLMEngineHealth::test_health_healthy PASSED [ 52%]
+tests/test_vllm_engine.py::TestVLLMEngineHealth::test_health_unhealthy PASSED [ 53%]
+tests/test_vllm_engine.py::TestVLLMEngineHealth::test_health_no_endpoint PASSED [ 54%]
+tests/test_vllm_engine.py::TestVLLMEngineHealth::test_health_request_error PASSED [ 55%]
+tests/test_vllm_engine.py::TestVLLMEngineProperties::test_port_and_endpoint PASSED [ 56%]
+tests/test_vllm_engine.py::TestVLLMEngineProperties::test_port_none PASSED [ 57%]
+tests/test_vllm_engine.py::TestVLLMEngineProperties::test_is_running_false_when_no_process PASSED [ 58%]
+tests/test_vllm_engine.py::TestVLLMEngineProperties::test_is_running_true PASSED [ 59%]
+tests/test_vllm_engine.py::TestVLLMEngineProperties::test_is_running_false_when_exited PASSED [ 60%]
+tests/test_vllm_engine.py::TestVLLMEngineLogs::test_get_logs PASSED      [ 61%]
+tests/test_vllm_engine.py::TestVLLMEngineLogs::test_ring_buffer_maxlen PASSED [ 62%]
+tests/test_vllm_engine.py::TestVLLMEngineFindFreePort::test_find_free_port_returns_valid_port PASSED [ 63%]
+tests/test_vllm_engine.py::TestVLLMEngineFindFreePort::test_find_free_port_is_reusable PASSED [ 64%]
+tests/test_vllm_engine.py::TestEngineManagerConstructor::test_initial_state PASSED [ 65%]
+tests/test_vllm_engine.py::TestEngineManagerStartStop::test_start_engine_creates_deployment PASSED [ 66%]
+tests/test_vllm_engine.py::TestEngineManagerStartStop::test_start_engine_no_duplicate PASSED [ 67%]
+tests/test_vllm_engine.py::TestEngineManagerStartStop::test_stop_engine_removes_deployment PASSED [ 68%]
+tests/test_vllm_engine.py::TestEngineManagerStartStop::test_stop_engine_nonexistent PASSED [ 69%]
+tests/test_vllm_engine.py::TestEngineManagerStartStop::test_stop_all PASSED [ 70%]
+tests/test_vllm_engine.py::TestEngineManagerAccessors::test_get_engine_returns_none_for_missing PASSED [ 71%]
+tests/test_vllm_engine.py::TestEngineManagerAccessors::test_get_deployment_returns_none_for_missing PASSED [ 72%]
+tests/test_vllm_engine.py::TestEngineManagerAccessors::test_get_status PASSED [ 73%]
+tests/test_vllm_engine.py::TestEngineManagerHealthCheck::test_health_check_transitions_to_healthy PASSED [ 75%]
+tests/test_vllm_engine.py::TestEngineManagerHealthCheck::test_health_check_detects_unhealthy_and_restarts PASSED [ 76%]
+tests/test_vllm_engine.py::TestEngineManagerHealthCheck::test_crash_restart_backoff PASSED [ 77%]
+tests/test_vllm_engine.py::TestEngineManagerHealthCheck::test_max_restarts_exceeded PASSED [ 78%]
+tests/test_vllm_engine.py::TestEngineManagerExponentialBackoff::test_backoff_values PASSED [ 79%]
+tests/test_vllm_engine.py::TestEngineManagerExponentialBackoff::test_backoff_reset_after_uptime PASSED [ 80%]
+tests/test_worker_config.py::TestWorkerSettings::test_defaults PASSED    [ 81%]
+tests/test_worker_config.py::TestWorkerSettings::test_from_env PASSED    [ 82%]
+tests/test_worker_config.py::TestWorkerSettings::test_from_yaml_missing_file PASSED [ 83%]
+tests/test_worker_config.py::TestWorkerSettings::test_from_yaml_uses_provided_values PASSED [ 84%]
+tests/test_worker_config.py::TestWorkerLifecycle::test_initial_state PASSED [ 85%]
+tests/test_worker_config.py::TestWorkerLifecycle::test_transition PASSED [ 86%]
+tests/test_worker_config.py::TestWorkerLifecycle::test_shutdown PASSED   [ 87%]
+tests/test_worker_config.py::TestWorkerLifecycle::test_node_id_binds_logger PASSED [ 88%]
+tests/test_worker_grpc.py::TestBuildNodeInfo::test_returns_correct_structure PASSED [ 89%]
+tests/test_worker_grpc.py::TestBuildNodeInfo::test_ip_is_empty_string PASSED [ 90%]
+tests/test_worker_grpc.py::TestConnect::test_valid_token_succeeds PASSED [ 91%]
+tests/test_worker_grpc.py::TestConnect::test_invalid_token_keeps_retrying PASSED [ 92%]
+tests/test_worker_grpc.py::TestHeartbeat::test_after_connect_succeeds PASSED [ 93%]
+tests/test_worker_grpc.py::TestHeartbeat::test_before_connect_raises PASSED [ 94%]
+tests/test_worker_grpc.py::TestWaitForConnection::test_returns_node_id_when_connected PASSED [ 95%]
+tests/test_worker_grpc.py::TestDisconnect::test_clears_connected_state PASSED [ 96%]
+tests/test_worker_grpc.py::TestDisconnect::test_disconnect_is_idempotent PASSED [ 97%]
+tests/test_worker_grpc.py::TestBackoff::test_retries_and_eventually_connects PASSED [ 98%]
+tests/test_worker_grpc.py::TestBackoff::test_backoff_delays_increase PASSED [100%]
+
+============================== warnings summary ===============================
+tests/test_gpu_monitor.py::TestGPUInfo::test_get_gpu_info_empty_when_no_gpu
+  C:\Users\admin\Desktop\projects\Inferna\worker\inferna_worker\gpu_monitor.py:52: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+    import pynvml  # type: ignore[import-untyped]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================= 96 passed, 1 warning in 22.66s ========================
+
+
+=== INTEGRATION TESTS ===
+============================= test session starts =============================
+platform win32 -- Python 3.10.11, pytest-9.0.2, pluggy-1.6.0 -- C:\Users\admin\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.10_qbz5n2kfra8p0\python.exe
+cachedir: .pytest_cache
+hypothesis profile 'default' -> database=DirectoryBasedExampleDatabase(WindowsPath('C:/Users/admin/Desktop/projects/Inferna/.hypothesis/examples'))
+rootdir: C:\Users\admin\Desktop\projects\Inferna
+configfile: pytest.ini
+plugins: anyio-4.9.0, hypothesis-6.92.1, asyncio-1.3.0, cov-7.1.0
+asyncio: mode=auto, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 3 items
+
+tests/integration/test_e2e.py::TestRegisterAndHeartbeatFlow::test_register_node_appears_in_api PASSED [ 33%]
+tests/integration/test_e2e.py::TestRegisterAndHeartbeatFlow::test_heartbeat_updates_metrics PASSED [ 66%]
+tests/integration/test_e2e.py::TestDeployAndListFlow::test_create_and_list_deployment PASSED [100%]
+
+============================== 3 passed in 0.74s ==============================
+
