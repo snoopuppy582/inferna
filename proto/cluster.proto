@@ -1,0 +1,144 @@
+syntax = "proto3";
+
+package inferna.cluster;
+
+// ── GPU & Node Info ────────────────────────────────────────────────
+
+message GPUInfo {
+  string model = 1;
+  float vram_total_gb = 2;
+  float vram_used_gb = 3;
+  float util_percent = 4;
+  string uuid = 5;
+}
+
+message NodeInfo {
+  string hostname = 1;
+  string ip = 2;
+  string geolocation = 3;
+  repeated GPUInfo gpu_info = 4;
+  int32 cpu_cores = 5;
+  float ram_gb = 6;
+  string cuda_version = 7;
+}
+
+// ── Registration ──────────────────────────────────────────────────
+
+message RegisterRequest {
+  NodeInfo node_info = 1;
+  string registration_token = 2;
+}
+
+message RegisterResponse {
+  string node_id = 1;
+  bool accepted = 2;
+  string message = 3;
+}
+
+// ── Heartbeat & Metrics ───────────────────────────────────────────
+
+message MetricSnapshot {
+  float gpu_util_percent = 1;
+  float vram_used_gb = 2;
+  float vram_total_gb = 3;
+  float cpu_percent = 4;
+  float ram_used_gb = 5;
+  int64 timestamp = 6;  // Unix epoch millis
+}
+
+message Command {
+  string type = 1;
+  string payload = 2;
+  string command_id = 3;
+}
+
+message HeartbeatRequest {
+  string node_id = 1;
+  MetricSnapshot metrics = 2;
+}
+
+message HeartbeatResponse {
+  bool received = 1;
+  repeated Command pending_commands = 2;
+}
+
+// ── Model Deployment ──────────────────────────────────────────────
+
+enum ModelStatus {
+  PENDING = 0;
+  DOWNLOADING = 1;
+  LOADING = 2;
+  READY = 3;
+  FAILED = 4;
+  UNLOADING = 5;
+}
+
+message DeployModelRequest {
+  string node_id = 1;
+  string model_id = 2;
+  string hf_repo_id = 3;
+  string engine_config_json = 4;
+  string deployment_id = 5;
+}
+
+message DeployModelResponse {
+  bool accepted = 1;
+  ModelStatus status = 2;
+  string message = 3;
+}
+
+// ── Log Streaming ─────────────────────────────────────────────────
+
+message LogRequest {
+  string node_id = 1;
+  string deployment_id = 2;
+}
+
+message LogEntry {
+  string line = 1;
+  int64 timestamp = 2;  // Unix epoch millis
+  string stream = 3;
+}
+
+// ── Worker Status / Unload ────────────────────────────────────────
+
+message GetStatusRequest {}
+
+message GetStatusResponse {
+  NodeInfo node_info = 1;
+  repeated string active_deployments = 2;
+}
+
+message UnloadModelRequest {
+  string node_id = 1;
+  string deployment_id = 2;
+}
+
+message UnloadModelResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+// ── Services ──────────────────────────────────────────────────────
+
+service ControlPlane {
+  // Worker registers with control plane; server streams back status / assignments.
+  rpc Register(RegisterRequest) returns (stream RegisterResponse);
+
+  // Periodic heartbeat with resource metrics.
+  rpc Heartbeat(HeartbeatRequest) returns (HeartbeatResponse);
+
+  // Instruct a worker to deploy a model.
+  rpc DeployModel(DeployModelRequest) returns (DeployModelResponse);
+
+  // Stream deployment logs from a worker.
+  rpc StreamLogs(LogRequest) returns (stream LogEntry);
+}
+
+service Worker {
+  // Retrieve worker status including resource usage and active deployments.
+  rpc GetStatus(GetStatusRequest) returns (GetStatusResponse);
+
+  // Instruct worker to unload a deployed model.
+  rpc UnloadModel(UnloadModelRequest) returns (UnloadModelResponse);
+}
